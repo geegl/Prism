@@ -20,17 +20,10 @@ def _match(article_id: str = "a1") -> Match:
 
 
 def test_config_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in (
-        "SCORER_ENABLED",
-        "SCORER_MIN_SCORE",
-        "SCORER_W_NOVELTY",
-        "SCORER_W_IMPACT",
-        "SCORER_W_PRACTICALITY",
-        "SCORER_W_CREDIBILITY",
-        "SCORER_W_TIMELINESS",
-    ):
-        monkeypatch.delenv(key, raising=False)
+    """ScorerConfig reads from Settings; defaults are sane."""
+    from sembr.config import get_settings  # noqa: PLC0415
 
+    get_settings.cache_clear()
     config = ScorerConfig()
 
     assert config.enabled is True
@@ -45,8 +38,12 @@ def test_config_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_config_reads_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ScorerConfig respects env vars through Settings priority chain."""
+    from sembr.config import get_settings  # noqa: PLC0415
+
     monkeypatch.setenv("SCORER_ENABLED", "false")
     monkeypatch.setenv("SCORER_MIN_SCORE", "5.0")
+    get_settings.cache_clear()
 
     config = ScorerConfig()
 

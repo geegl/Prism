@@ -41,6 +41,8 @@ async def build_daily_report(
         ``{date, total_matches, intents: [{intent_id, intent_name, intent_text,
         matches: [{article_id, title, url, source, score, snippet, published_at}]}]``
     """
+    degraded = False
+
     if target_date is None:
         target_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
@@ -49,7 +51,7 @@ async def build_daily_report(
         datetime.strptime(target_date, "%Y-%m-%d")
     except ValueError:
         return {"date": target_date, "total_matches": 0, "intents": [],
-                "error": f"invalid date: {target_date!r}"}
+                "degraded": False, "error": f"invalid date: {target_date!r}"}
 
     # Query match_seen joined with intents for the target date.
     # first_matched_at stores SQLite datetime format "YYYY-MM-DD HH:MM:SS".
@@ -71,7 +73,7 @@ async def build_daily_report(
         rows = await cur.fetchall()
 
     if not rows:
-        return {"date": target_date, "total_matches": 0, "intents": []}
+        return {"date": target_date, "total_matches": 0, "intents": [], "degraded": False}
 
     # Group by intent
     from collections import OrderedDict
@@ -103,7 +105,9 @@ async def build_daily_report(
             all_article_ids.append(m["article_id"])
 
     article_payloads: dict[str, dict] = {}
-    if qdrant_client is not None and all_article_ids:
+    if qdrant_client is None:
+        degraded = True
+    elif all_article_ids:
         # Deduplicate
         unique_ids = list(set(all_article_ids))
         try:
@@ -126,6 +130,7 @@ async def build_daily_report(
                 }
         except Exception as exc:
             logger.warning("daily_report: qdrant retrieve batch failed: %s", exc)
+            degraded = True
 
     # Fill in article details
     total_matches = 0
@@ -153,4 +158,5 @@ async def build_daily_report(
         "date": target_date,
         "total_matches": total_matches,
         "intents": intents_list,
+        "degraded": degraded,
     }
