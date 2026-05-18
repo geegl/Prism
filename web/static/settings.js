@@ -12,7 +12,7 @@ window.SENSITIVE_MASK = '••••••';
 // First match wins; unmatched fields fall through to "Other".
 //
 // `special: 'rsshub'` is a marker (no fields) — the template renders the
-// passthrough KV editor at this slot instead of the standard sembr-fields
+// passthrough KV editor at this slot instead of the standard prism-fields
 // block. Lets RSSHub Passthrough appear inline at position 3 instead of
 // being pinned to the bottom.
 const SECTION_DEFS = [
@@ -61,13 +61,13 @@ function settingsTab() {
       // /api/dashboard/restart, this tab needs to disable its save/restart
       // button — the 'storage' event fires here because we're a different tab.
       window.addEventListener('storage', (e) => {
-        if (e.key !== 'sembr_restart_in_flight') return;
+        if (e.key !== 'prism_restart_in_flight') return;
         if (e.newValue === '1' && !this.restart.active) {
           this._beginRestartShared('restart in progress (other tab)');
         }
       });
       try {
-        if (localStorage.getItem('sembr_restart_in_flight') === '1' && !this.restart.active) {
+        if (localStorage.getItem('prism_restart_in_flight') === '1' && !this.restart.active) {
           this._beginRestartShared('restart in progress (other tab)');
         }
       } catch (e) {}
@@ -150,7 +150,7 @@ function settingsTab() {
     },
 
     _token() {
-      try { return localStorage.getItem('sembr_dashboard_token') || ''; }
+      try { return localStorage.getItem('prism_dashboard_token') || ''; }
       catch (e) { return ''; }
     },
 
@@ -203,9 +203,9 @@ function settingsTab() {
     },
 
     passthroughKeysPresent() {
-      const sembrKeys = new Set(this.schema.sembr_fields.map(f => f.key));
+      const prismKeys = new Set(this.schema.sembr_fields.map(f => f.key));
       // Include keys actually in .env AND recommended starter keys.
-      const keys = Object.keys(this.initialValues).filter(k => !sembrKeys.has(k));
+      const keys = Object.keys(this.initialValues).filter(k => !prismKeys.has(k));
       // Sort: recommended (in declared order) first, then everything else.
       const recOrder = (this.schema.passthrough_recommended || []).map(r => r.key);
       const recIdx = (k) => {
@@ -275,7 +275,7 @@ function settingsTab() {
     },
 
     _computeDiff() {
-      const sembrKeys = new Set(this.schema.sembr_fields.map(f => f.key));
+      const prismKeys = new Set(this.schema.sembr_fields.map(f => f.key));
       const changes = {};
       const additions = {};
 
@@ -298,9 +298,9 @@ function settingsTab() {
       }
 
       const touchesPassthrough =
-        Object.keys(changes).some(k => !sembrKeys.has(k)) ||
-        Object.keys(additions).some(k => !sembrKeys.has(k)) ||
-        this.deletions.some(k => !sembrKeys.has(k));
+        Object.keys(changes).some(k => !prismKeys.has(k)) ||
+        Object.keys(additions).some(k => !prismKeys.has(k)) ||
+        this.deletions.some(k => !prismKeys.has(k));
 
       return {
         changes: Object.keys(changes).map(k => ({ k, v: changes[k] })),
@@ -373,7 +373,7 @@ function settingsTab() {
     _beginRestart(targets) {
       // D10 cross-tab lock: writer-side update is explicit because the
       // 'storage' event does NOT fire in the tab that called setItem.
-      try { localStorage.setItem('sembr_restart_in_flight', '1'); } catch (e) {}
+      try { localStorage.setItem('prism_restart_in_flight', '1'); } catch (e) {}
       this._beginRestartShared(`restarting ${targets.join(' + ')}…`);
     },
 
@@ -429,7 +429,7 @@ function settingsTab() {
       if (this.restart.timer) clearInterval(this.restart.timer);
       this.restart.timer = null;
       this.restart.active = false;
-      try { localStorage.removeItem('sembr_restart_in_flight'); } catch (e) {}
+      try { localStorage.removeItem('prism_restart_in_flight'); } catch (e) {}
     },
 
     waitForRestart() {

@@ -100,7 +100,7 @@ def test_correct_header_token_grants_access(monkeypatch):
 def test_correct_cookie_token_grants_access(monkeypatch):
     _set_token(monkeypatch, "secret123")
     client = TestClient(_make_app())
-    client.cookies.set("sembr_dashboard_token", "secret123")
+    client.cookies.set("prism_dashboard_token", "secret123")
     r = client.get("/dashboard/index.html")
     assert r.status_code == 200
 

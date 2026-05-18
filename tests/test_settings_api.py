@@ -486,7 +486,7 @@ def test_auth_rejects_cookie_only(monkeypatch: pytest.MonkeyPatch, app: FastAPI)
     get_settings.cache_clear()
 
     c = TestClient(app)
-    c.cookies.set("sembr_dashboard_token", "supersecret")
+    c.cookies.set("prism_dashboard_token", "supersecret")
     r = c.get("/api/settings/schema")
     assert r.status_code == 401
 
@@ -519,7 +519,7 @@ def test_cookie_passes_middleware_but_rejected_by_router_dep(
     get_settings.cache_clear()
 
     c = TestClient(app_with_middleware)
-    c.cookies.set("sembr_dashboard_token", "supersecret")
+    c.cookies.set("prism_dashboard_token", "supersecret")
     r = c.get("/api/settings/schema")
     # Middleware sees a valid cookie → passes through.
     # Router dependency requires X-Dashboard-Token header → 401.

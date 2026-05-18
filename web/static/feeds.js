@@ -63,7 +63,7 @@ function feedsTab() {
 
     // ── HTTP helpers (mirror app.js token + 401 handling) ──
     _token() {
-      try { return localStorage.getItem('sembr_dashboard_token') || ''; }
+      try { return localStorage.getItem('prism_dashboard_token') || ''; }
       catch (e) { return ''; }
     },
     async _api(path, opts = {}) {

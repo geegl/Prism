@@ -84,8 +84,8 @@
     if (res.ok) {
       const secure = location.protocol === 'https:' ? '; Secure' : '';
       document.cookie =
-        `sembr_dashboard_token=${encodeURIComponent(token)}; path=/; SameSite=Strict${secure}`;
-      try { localStorage.setItem('sembr_dashboard_token', token); } catch (e) {}
+        `prism_dashboard_token=${encodeURIComponent(token)}; path=/; SameSite=Strict${secure}`;
+      try { localStorage.setItem('prism_dashboard_token', token); } catch (e) {}
       window.location.href = '/dashboard/index.html';
     } else {
       errorMsg.textContent =

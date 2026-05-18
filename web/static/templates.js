@@ -72,7 +72,7 @@ function templatesTab() {
 
     // ── HTTP helpers ───────────────────────────────────────
     _token() {
-      try { return localStorage.getItem('sembr_dashboard_token') || ''; }
+      try { return localStorage.getItem('prism_dashboard_token') || ''; }
       catch (_) { return ''; }
     },
 

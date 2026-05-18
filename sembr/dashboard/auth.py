@@ -20,7 +20,7 @@ from sembr.config import get_settings
 logger = logging.getLogger(__name__)
 
 _HEADER_NAME = "X-Dashboard-Token"
-_COOKIE_NAME = "sembr_dashboard_token"
+_COOKIE_NAME = "prism_dashboard_token"
 _LOGIN_PATH = "/dashboard/login.html"
 _VENDOR_PREFIX = "/dashboard/vendor/"
 # Trailing-slash prefixes prevent accidental capture of a future
@@ -60,7 +60,7 @@ class DashboardTokenMiddleware(BaseHTTPMiddleware):
 
     Lookup order for the supplied token:
       1. X-Dashboard-Token header (set by bundled JS for /api/* fetch)
-      2. sembr_dashboard_token cookie (set by login flow for static asset GETs)
+      2. prism_dashboard_token cookie (set by login flow for static asset GETs)
     """
 
     async def dispatch(self, request: Request, call_next) -> Response:

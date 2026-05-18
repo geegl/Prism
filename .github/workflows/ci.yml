@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: No sembr-dev-docs / design.md references
+      - name: No internal dev-docs / design.md references
         run: |
           set -e
           if grep -rnE "sembr-dev-docs|design\.md" \

@@ -176,7 +176,7 @@ function logsTab() {
     allLevels() { return _LOG_LEVELS; },
 
     _token() {
-      try { return localStorage.getItem('sembr_dashboard_token') || ''; }
+      try { return localStorage.getItem('prism_dashboard_token') || ''; }
       catch (e) { return ''; }
     },
 

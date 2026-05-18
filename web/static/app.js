@@ -6,7 +6,7 @@
 // Global date/time formatter, configured from /api/dashboard/config.
 // Renders YYYY-MM-DD HH:MM in the configured DISPLAY_TIMEZONE.
 // Accepts: ISO 8601 string, Unix epoch seconds (number), null/undefined → '—'.
-window.sembrTimezone = 'UTC';
+window.prismTimezone = 'UTC';
 window.fmtDateTime = function (value) {
   if (value === null || value === undefined || value === '' || value === 'never') return '—';
   let d;
@@ -15,7 +15,7 @@ window.fmtDateTime = function (value) {
     d = new Date(value * 1000);
   } else {
     // ISO string: handle "...Z", "...+00:00", and naive "YYYY-MM-DDTHH:MM:SS"
-    // (assume UTC for naive — sembr's timestamps are stored UTC).
+    // (assume UTC for naive — Prism's timestamps are stored UTC).
     let s = String(value);
     if (!/[zZ]|[+-]\d\d:?\d\d$/.test(s)) s = s + 'Z';
     d = new Date(s);
@@ -23,7 +23,7 @@ window.fmtDateTime = function (value) {
   if (isNaN(d.getTime())) return String(value);
   // Intl gives reliable timezone math without pulling a tz library.
   const parts = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: window.sembrTimezone,
+    timeZone: window.prismTimezone,
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit',
     hour12: false,
@@ -56,7 +56,7 @@ window.fmtBytes = function (bytes) {
   return (i === 0 ? v.toFixed(0) : v.toFixed(1)) + ' ' + units[i];
 };
 
-const _RESTART_LOCK_KEY = 'sembr_restart_in_flight';
+const _RESTART_LOCK_KEY = 'prism_restart_in_flight';
 
 function dashboard() {
   return {
@@ -132,7 +132,7 @@ function dashboard() {
           const cfg = await cfgRes.json();
           this.pollInterval = (cfg.poll_interval_seconds || 10) * 1000;
           this.authRequired = cfg.auth_required;
-          if (cfg.display_timezone) window.sembrTimezone = cfg.display_timezone;
+          if (cfg.display_timezone) window.prismTimezone = cfg.display_timezone;
         }
       } catch (e) {}
       await this.refresh();
@@ -177,7 +177,7 @@ function dashboard() {
     },
 
     _token() {
-      try { return localStorage.getItem('sembr_dashboard_token') || ''; }
+      try { return localStorage.getItem('prism_dashboard_token') || ''; }
       catch (e) { return ''; }
     },
 
@@ -544,9 +544,9 @@ function dashboard() {
     },
 
     logout() {
-      try { localStorage.removeItem('sembr_dashboard_token'); } catch (e) {}
+      try { localStorage.removeItem('prism_dashboard_token'); } catch (e) {}
       document.cookie =
-        'sembr_dashboard_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        'prism_dashboard_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       window.location.href = '/dashboard/login.html';
     },
   };
