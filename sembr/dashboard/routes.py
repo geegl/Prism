@@ -13,7 +13,9 @@ Endpoints:
 from __future__ import annotations
 
 import logging
-from datetime import datetime, time as dtime, timedelta, timezone
+from datetime import date as Date
+from datetime import datetime, timedelta, timezone
+from datetime import time as dtime
 
 from apscheduler.jobstores.base import JobLookupError
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -301,9 +303,8 @@ async def get_article(
 @router.get("/daily-report")
 async def get_daily_report(
     request: Request,
-    date: str | None = Query(
+    date: Date | None = Query(
         default=None,
-        max_length=10,
         description="ISO date YYYY-MM-DD; defaults to today (UTC)",
     ),
 ) -> dict:
@@ -316,4 +317,8 @@ async def get_daily_report(
 
     qdrant = getattr(request.app.state, "qdrant", None)
     qclient = getattr(qdrant, "client", None) if qdrant is not None else None
-    return await build_daily_report(get_conn(), qclient, target_date=date)
+    return await build_daily_report(
+        get_conn(),
+        qclient,
+        target_date=date.isoformat() if date is not None else None,
+    )

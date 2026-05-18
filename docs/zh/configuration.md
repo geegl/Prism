@@ -56,6 +56,22 @@ LLM 默认共享同一把 Key（SiliconFlow 同时托管 BGE-M3 和 DeepSeek-V4-
 
 目前只内置 API 风格的 backend（任何 OpenAI 兼容 `/v1/chat/completions` 端点）。
 
+## 评分器（Scorer）
+
+评分器是 matcher 和 summarizer 之间的可选 LLM 质量层。它会对每篇匹配文章按五个维度打分，在代码中计算加权总分，然后让摘要 pipeline 丢弃低于 `SCORER_MIN_SCORE` 的文章。
+
+| 变量 | 默认值 | 说明 |
+|------|--------|------|
+| `SCORER_ENABLED` | `true` | 启动时启用评分器。设为 `false`、`0` 或 `no` 可绕过评分 |
+| `SCORER_MIN_SCORE` | `3.5` | 进入摘要阶段的最低加权分 |
+| `SCORER_W_NOVELTY` | `0.2` | 新颖性权重：信息是否新、是否非显而易见 |
+| `SCORER_W_IMPACT` | `0.2` | 影响力权重：对该 intent 是否重要 |
+| `SCORER_W_PRACTICALITY` | `0.2` | 实用性权重：是否支持行动或决策 |
+| `SCORER_W_CREDIBILITY` | `0.2` | 可信度权重：信源与论断是否可靠 |
+| `SCORER_W_TIMELINESS` | `0.2` | 时效性权重：是否足够新 |
+
+权重会按总和归一化，因此自定义权重不必严格加到 `1.0`。如果 LLM 调用失败或返回不可解析 JSON，文章会获得五个维度全 `5.0` 的 fallback 分数，并继续走后续 pipeline。批次级评分统计和 fallback 数量会写入应用日志。
+
 ## 邮件通知
 
 邮件是当前唯一的内置通知渠道。`SMTP_HOST` 留空即关闭邮件投递，应用其余部分仍可运行。

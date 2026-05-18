@@ -56,6 +56,22 @@ The same key is reused as `LLM_API_KEY` by default — SiliconFlow hosts both BG
 
 Only the API-style backend (any `/v1/chat/completions` endpoint) ships today.
 
+## Scorer
+
+The scorer is an optional LLM quality stage between matcher and summarizer. It rates each matched article on five dimensions, computes a weighted final score, and lets the summarizer drop articles below `SCORER_MIN_SCORE`.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SCORER_ENABLED` | `true` | Enable the scorer stage at startup. Set to `false`, `0`, or `no` to bypass scoring |
+| `SCORER_MIN_SCORE` | `3.5` | Minimum weighted score accepted for summarization |
+| `SCORER_W_NOVELTY` | `0.2` | Weight for whether the article is new or non-obvious |
+| `SCORER_W_IMPACT` | `0.2` | Weight for importance to the monitored intent |
+| `SCORER_W_PRACTICALITY` | `0.2` | Weight for actionability or decision value |
+| `SCORER_W_CREDIBILITY` | `0.2` | Weight for source and claim reliability |
+| `SCORER_W_TIMELINESS` | `0.2` | Weight for freshness |
+
+Weights are normalized by their sum, so custom weights do not need to add up to exactly `1.0`. If the LLM call fails or returns invalid JSON, the article gets fallback scores of `5.0` for every dimension and continues through the pipeline. Batch-level scorer stats and fallback counts are written to application logs.
+
 ## Email notifier
 
 Email is the only built-in notification channel today. Leave `SMTP_HOST` empty to disable email delivery; the rest of the app still runs.
