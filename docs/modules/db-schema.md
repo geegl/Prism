@@ -1,6 +1,6 @@
 # db Schema Reference
 
-Column-by-column reference for every SQLite table sembr creates. The DDL source of truth is in `sembr/db/*.py` — this page mirrors it for SQL/ops use. If they ever disagree, the DDL wins.
+Column-by-column reference for every SQLite table Prism creates. The DDL source of truth is in `prism/db/*.py` — this page mirrors it for SQL/ops use. If they ever disagree, the DDL wins.
 
 All `TEXT` timestamp columns store ISO-8601 in UTC (e.g. `2026-05-05T12:34:56Z`). All boolean-ish columns are `INTEGER` (0/1) — SQLite has no native bool.
 

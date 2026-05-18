@@ -1,15 +1,15 @@
 ---
-name: sembr
-description: HTTP-API reference for driving a running sembr instance — a self-hosted "intent radar" / Reverse RAG service that vector-matches RSS / NewsAPI / Twitter articles against natural-language intents and emails LLM-analyzed digests. Use when the user asks to create, list, update, delete, or fire (test-run) sembr intents or feeds; when they need IntentCreate / FeedCreate JSON shapes; when they need curl or Python `httpx` recipes against sembr; when they want diagnostic matching via `/api/external/intents/{id}/fire` without notifier side-effects; or when they hit a 401 / 409 / 422 / 429 from a sembr endpoint and need to interpret it.
+name: Prism
+description: HTTP-API reference for driving a running Prism instance — a self-hosted "intent radar" / Reverse RAG service that vector-matches RSS / NewsAPI / Twitter articles against natural-language intents and emails LLM-analyzed digests. Use when the user asks to create, list, update, delete, or fire (test-run) Prism intents or feeds; when they need IntentCreate / FeedCreate JSON shapes; when they need curl or Python `httpx` recipes against Prism; when they want diagnostic matching via `/api/external/intents/{id}/fire` without notifier side-effects; or when they hit a 401 / 409 / 422 / 429 from a Prism endpoint and need to interpret it.
 ---
 
-# sembr — driving a running instance
+# Prism — driving a running instance
 
-This skill teaches an AI agent to operate a **running** sembr instance over HTTP. If sembr isn't installed yet, that's a different task — see [`../INSTALL.md`](../INSTALL.md) (sibling inside the repo) or [agent/INSTALL.md on GitHub](https://github.com/Peakstone-Labs/sembr/blob/v1.0.0/agent/INSTALL.md) if you've copied this skill bundle out of the repo.
+This skill teaches an AI agent to operate a **running** Prism instance over HTTP. If Prism isn't installed yet, that's a different task — see [`../INSTALL.md`](../INSTALL.md) (sibling inside the repo) or [agent/INSTALL.md on GitHub](https://github.com/geegl/Prism/blob/v1.0.0/agent/INSTALL.md) if you've copied this skill bundle out of the repo.
 
 ## 1. Mental model
 
-sembr is a self-hosted **intent radar**. The user defines a natural-language *intent* (e.g. "Fed policy moves affecting EM currencies"). sembr stores the intent as a vector, continuously ingests articles from RSS / NewsAPI / Twitter, vector-matches new articles against every active intent on a schedule, and pushes an LLM-analyzed digest by email. This is **Reverse RAG** — vectors-as-queries, articles-as-data.
+Prism is a self-hosted **intent radar**. The user defines a natural-language *intent* (e.g. "Fed policy moves affecting EM currencies"). Prism stores the intent as a vector, continuously ingests articles from RSS / NewsAPI / Twitter, vector-matches new articles against every active intent on a schedule, and pushes an LLM-analyzed digest by email. This is **Reverse RAG** — vectors-as-queries, articles-as-data.
 
 You'll mostly be touching four resources: **intents** (CRUD), **feeds** (CRUD), **fire** (test-run an intent on demand), and **fire-task results**.
 
@@ -66,15 +66,15 @@ For anything not covered here, the authoritative schema is `GET /openapi.json`. 
 - `GET /openapi.json` — full OpenAPI 3.1 schema (authoritative).
 - `GET /docs` — Swagger UI (interactive, for humans).
 - `GET /redoc` — ReDoc alternative.
-- This skill tracks sembr **1.0**. If the server returns a field this skill doesn't describe, trust the server and check `CHANGELOG.md` in the repo.
+- This skill tracks Prism **1.0**. If the server returns a field this skill doesn't describe, trust the server and check `CHANGELOG.md` in the repo.
 
 ## 7. Companion documents
 
-Paths are given both as in-repo (relative to this `SKILL.md`) and as GitHub URLs, so the bundle works either way — read in-tree, or copied into a foreign `~/.claude/skills/sembr/`.
+Paths are given both as in-repo (relative to this `SKILL.md`) and as GitHub URLs, so the bundle works either way — read in-tree, or copied into a foreign `~/.claude/skills/prism/`.
 
 | Doc | In-repo path | GitHub URL |
 | --- | --- | --- |
-| Agent-driven install | [`../INSTALL.md`](../INSTALL.md) | [agent/INSTALL.md](https://github.com/Peakstone-Labs/sembr/blob/v1.0.0/agent/INSTALL.md) |
-| Agent-driven public exposure | [`../PUBLIC_INSTALL.md`](../PUBLIC_INSTALL.md) | [agent/PUBLIC_INSTALL.md](https://github.com/Peakstone-Labs/sembr/blob/v1.0.0/agent/PUBLIC_INSTALL.md) |
-| Operator-facing public exposure | [`../../docs/deployment/public.md`](../../docs/deployment/public.md) | [docs/deployment/public.md](https://github.com/Peakstone-Labs/sembr/blob/v1.0.0/docs/deployment/public.md) |
-| Dev-time guidance for editing sembr's code (not driving its API) | [`../../CLAUDE.md`](../../CLAUDE.md) | [CLAUDE.md](https://github.com/Peakstone-Labs/sembr/blob/v1.0.0/CLAUDE.md) |
+| Agent-driven install | [`../INSTALL.md`](../INSTALL.md) | [agent/INSTALL.md](https://github.com/geegl/Prism/blob/v1.0.0/agent/INSTALL.md) |
+| Agent-driven public exposure | [`../PUBLIC_INSTALL.md`](../PUBLIC_INSTALL.md) | [agent/PUBLIC_INSTALL.md](https://github.com/geegl/Prism/blob/v1.0.0/agent/PUBLIC_INSTALL.md) |
+| Operator-facing public exposure | [`../../docs/deployment/public.md`](../../docs/deployment/public.md) | [docs/deployment/public.md](https://github.com/geegl/Prism/blob/v1.0.0/docs/deployment/public.md) |
+| Dev-time guidance for editing Prism's code (not driving its API) | [`../../CLAUDE.md`](../../CLAUDE.md) | [CLAUDE.md](https://github.com/geegl/Prism/blob/v1.0.0/CLAUDE.md) |

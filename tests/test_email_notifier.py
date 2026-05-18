@@ -303,9 +303,9 @@ async def test_digest_is_single_part_html_with_repo_link() -> None:
     image_parts = [p for p in msg.walk() if p.get_content_type() == "image/png"]
     assert image_parts == []
     body = _extract_html(msg)
-    assert "cid:sembr-logo" not in body
+    assert "cid:prism-logo" not in body
     assert "Peakstone Labs" not in body
-    assert 'href="https://github.com/Peakstone-Labs/sembr"' in body
+    assert 'href="https://github.com/geegl/Prism"' in body
 
 
 # ---------------------------------------------------------------------------
@@ -437,7 +437,7 @@ async def test_empty_smtp_host_skips_send() -> None:
 
 
 # ---------------------------------------------------------------------------
-# UT-7: subject format — [Sembr] {intent_name} - YYYYMMDD (intent timezone)
+# UT-7: subject format — [Prism] {intent_name} - YYYYMMDD (intent timezone)
 # ---------------------------------------------------------------------------
 
 
@@ -463,7 +463,7 @@ async def test_subject_format(n: int) -> None:
 
     expected_date = datetime.now(ZoneInfo("UTC")).strftime("%Y%m%d")
     assert len(captured_msgs) == 1
-    assert captured_msgs[0]["Subject"] == f"[Sembr] My Intent - {expected_date}"
+    assert captured_msgs[0]["Subject"] == f"[Prism] My Intent - {expected_date}"
 
 
 # ---------------------------------------------------------------------------

@@ -1,10 +1,10 @@
-# sembr — Agent-Driven Public-Exposure Sub-Flow
+# Prism — Agent-Driven Public-Exposure Sub-Flow
 
 > **This document is written for an AI agent** (OpenClaw, Hermes, Claude Code or similar). You should reach this doc as a **branch from [`INSTALL.md`](INSTALL.md) Phase 4** when the user picked **option C (public internet)** in the access-mode question. Complete the steps below, then return to `INSTALL.md` Phase 5 to bring the stack up.
 >
 > Scope: setting up everything between the public internet and `127.0.0.1:${SEMBR_HOST_PORT}`. That means DNS, side-service port lockdown in `docker-compose.yml`, reverse proxy + TLS, and the host firewall.
 >
-> Out of scope (you don't do these — the user does or has done them): general SSH hardening, OS patching, fail2ban, choice of cloud provider, billing alerts, off-host backup plumbing. These are VM hygiene, not sembr-specific. We trust the operator's existing setup.
+> Out of scope (you don't do these — the user does or has done them): general SSH hardening, OS patching, fail2ban, choice of cloud provider, billing alerts, off-host backup plumbing. These are VM hygiene, not Prism-specific. We trust the operator's existing setup.
 
 ## State you are arriving in
 
@@ -63,7 +63,7 @@ ss -ltn | awk '$4 ~ /:(80|443)$/'
 
 **Ask user:**
 
-> "What domain (or subdomain) should sembr live at? Example: `sembr.your-domain.com`. I'll need this for the TLS certificate.
+> "What domain (or subdomain) should Prism live at? Example: `Prism.your-domain.com`. I'll need this for the TLS certificate.
 >
 > If you don't have one yet, two paths:
 > - **Register one** in 10 minutes at Cloudflare / Namecheap / Porkbun, or
@@ -72,7 +72,7 @@ ss -ltn | awk '$4 ~ /:(80|443)$/'
 Store as `${DOMAIN}`. If the user said **"trycloudflare"**:
 
 - Ephemeral preview — the URL changes on tunnel restart, but it's zero-setup.
-- **Do run Step 2 (mandatory).** The tunnel is just one inbound path; the VM still has a public IP (Step 1.1 confirmed it), and qdrant 6333 / 6334 and rsshub 1200 are still bound to `0.0.0.0` on that public IP regardless of how sembr traffic enters. Skipping Step 2 = those three ports remain world-reachable.
+- **Do run Step 2 (mandatory).** The tunnel is just one inbound path; the VM still has a public IP (Step 1.1 confirmed it), and qdrant 6333 / 6334 and rsshub 1200 are still bound to `0.0.0.0` on that public IP regardless of how Prism traffic enters. Skipping Step 2 = those three ports remain world-reachable.
 - **Skip Step 3** (no reverse proxy needed; Cloudflare handles TLS at its edge).
 - **Skip Step 4** (no inbound 80 / 443 needed; tunnel is an outbound connection).
 - **Do run Step 5** (docker.sock decision). Public exposure amplifies the socket's blast radius regardless of how traffic reaches the container.
@@ -117,7 +117,7 @@ fi
 
 > "DNS isn't pointed at this VM yet. In your domain provider's DNS panel, create:
 > - **Type:** A
-> - **Name:** `<subdomain>` (e.g. `sembr`, or `@` if `${DOMAIN}` is the apex)
+> - **Name:** `<subdomain>` (e.g. `Prism`, or `@` if `${DOMAIN}` is the apex)
 > - **Value:** `${PUBLIC_IP}`
 > - **TTL:** 5 min or default
 >
@@ -225,7 +225,7 @@ sudo tee /etc/caddy/Caddyfile >/dev/null <<EOF
 ${DOMAIN} {
     encode gzip zstd
 
-    # Belt-and-braces: only allow the HTTP methods sembr actually uses.
+    # Belt-and-braces: only allow the HTTP methods Prism actually uses.
     @methods {
         not method GET POST PUT PATCH DELETE OPTIONS HEAD
     }
@@ -238,7 +238,7 @@ ${DOMAIN} {
         header_up X-Forwarded-For {remote_host}
     }
 
-    # Headers Caddy adds on top of whatever sembr returns.
+    # Headers Caddy adds on top of whatever Prism returns.
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options nosniff
@@ -277,7 +277,7 @@ sudo apt-get install -y nginx certbot python3-certbot-nginx
 **Agent — write the site config and enable it:**
 
 ```bash
-sudo tee /etc/nginx/sites-available/sembr >/dev/null <<EOF
+sudo tee /etc/nginx/sites-available/Prism >/dev/null <<EOF
 server {
     listen 80;
     server_name ${DOMAIN};
@@ -316,12 +316,12 @@ EOF
 
 # A fresh nginx install enables /etc/nginx/sites-enabled/default which also
 # binds port 80. Two server blocks on the same port = nginx -t fails with
-# "duplicate listen". Drop the default before enabling sembr.
+# "duplicate listen". Drop the default before enabling Prism.
 sudo rm -f /etc/nginx/sites-enabled/default
-sudo ln -sf /etc/nginx/sites-available/sembr /etc/nginx/sites-enabled/sembr
+sudo ln -sf /etc/nginx/sites-available/Prism /etc/nginx/sites-enabled/Prism
 
 # Temporarily comment out the ssl_* lines so nginx -t passes before certbot runs.
-sudo sed -i.bak '/ssl_certificate/s/^/# /' /etc/nginx/sites-available/sembr
+sudo sed -i.bak '/ssl_certificate/s/^/# /' /etc/nginx/sites-available/Prism
 sudo nginx -t && sudo systemctl reload nginx
 
 sudo certbot --nginx -d "${DOMAIN}" --non-interactive --agree-tos -m "${LE_EMAIL}"
@@ -330,7 +330,7 @@ sudo certbot --nginx -d "${DOMAIN}" --non-interactive --agree-tos -m "${LE_EMAIL
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-**Pass condition:** `curl -sI -m 10 https://${DOMAIN}/` returns a TLS-terminated response (the status will be 502 because sembr isn't up yet — that's fine; we only care that the cert is live and the proxy is forwarding).
+**Pass condition:** `curl -sI -m 10 https://${DOMAIN}/` returns a TLS-terminated response (the status will be 502 because Prism isn't up yet — that's fine; we only care that the cert is live and the proxy is forwarding).
 
 ### 3.C — Cloudflare Tunnel
 
@@ -353,7 +353,7 @@ cloudflared --version
 >
 > ```bash
 > cloudflared tunnel login              # opens a URL — paste it into your browser to authenticate
-> cloudflared tunnel create sembr        # gives you a UUID and writes ~/.cloudflared/<UUID>.json
+> cloudflared tunnel create Prism        # gives you a UUID and writes ~/.cloudflared/<UUID>.json
 > ```
 >
 > Tell me the tunnel UUID when done."
@@ -371,8 +371,8 @@ ingress:
   - hostname: ${DOMAIN}
     service: http://127.0.0.1:${PORT}
     originRequest:
-      # Origin (sembr) is on loopback over plain HTTP — TLS is between the
-      # client and Cloudflare's edge, not between cloudflared and sembr.
+      # Origin (Prism) is on loopback over plain HTTP — TLS is between the
+      # client and Cloudflare's edge, not between cloudflared and Prism.
       noTLSVerify: true
       disableChunkedEncoding: false
   - service: http_status:404
@@ -385,7 +385,7 @@ sudo systemctl enable --now cloudflared
 
 Cloudflare adds a CNAME for you; no manual A-record needed (the one you set in Step 1.2 can stay or be deleted, your call).
 
-**Pass condition:** `systemctl is-active cloudflared` returns `active`. `curl https://${DOMAIN}/` will 502 until sembr is up — that's expected.
+**Pass condition:** `systemctl is-active cloudflared` returns `active`. `curl https://${DOMAIN}/` will 502 until Prism is up — that's expected.
 
 ---
 
@@ -413,7 +413,7 @@ sudo ufw allow 22/tcp comment 'ssh'
 # Cloudflare Tunnel branch: no inbound port besides SSH.
 if [ "${TLS_OPTION}" != "C" ]; then
   sudo ufw allow 80/tcp  comment 'http-01 + redirect'
-  sudo ufw allow 443/tcp comment 'sembr https'
+  sudo ufw allow 443/tcp comment 'Prism https'
 fi
 
 sudo ufw --force enable
@@ -464,15 +464,15 @@ At this point:
 
 **Tell user:**
 
-> "Public-exposure setup is done. Returning to `INSTALL.md` Phase 5 — that will bring up the sembr stack (`docker compose up -d`) and verify `/health` on loopback. Once it's green, Phase 5's branch-C addendum will probe `https://${DOMAIN}` and the still-public ports (8000 / 6333 / 6334 / 1200) from the VM to confirm nothing slipped through."
+> "Public-exposure setup is done. Returning to `INSTALL.md` Phase 5 — that will bring up the Prism stack (`docker compose up -d`) and verify `/health` on loopback. Once it's green, Phase 5's branch-C addendum will probe `https://${DOMAIN}` and the still-public ports (8000 / 6333 / 6334 / 1200) from the VM to confirm nothing slipped through."
 
-Go back to `INSTALL.md` Phase 5 and run it normally. The reverse proxy will start serving the running sembr automatically once Phase 5 brings it up.
+Go back to `INSTALL.md` Phase 5 and run it normally. The reverse proxy will start serving the running Prism automatically once Phase 5 brings it up.
 
 ---
 
 ## Out-of-scope follow-ups (Tell user, don't automate)
 
-These are operator responsibilities, not sembr-specific. Surface them once at the end so the user knows they're on the hook.
+These are operator responsibilities, not Prism-specific. Surface them once at the end so the user knows they're on the hook.
 
 **Tell user:**
 
@@ -481,14 +481,14 @@ These are operator responsibilities, not sembr-specific. Surface them once at th
 > - **SSH hardening** — key-only auth, disable root login. (`/etc/ssh/sshd_config`: `PasswordAuthentication no`, `PermitRootLogin no`.) If you haven't done this already on a public VM, do it now from a second SSH session before closing the current one.
 > - **Backups** — back up `${SEMBR_DIR}/data/` (SQLite + Qdrant state), `${SEMBR_DIR}/.env` (encrypt at rest off-host — it holds your SiliconFlow key, `DASHBOARD_TOKEN`, SMTP password), and `${SEMBR_DIR}/prompts/` (custom templates). Restic / rclone / rsync over SSH all work. Cron the script after you've confirmed passwordless SSH or an object-storage credential to the destination.
 > - **Uptime monitor** — point UptimeRobot / Uptime Kuma / ntfy at `https://${DOMAIN}/health` (intentionally unauthenticated for this purpose).
-> - **SiliconFlow billing alert** — sembr 1.0 has no per-IP rate-limit middleware yet. If `DASHBOARD_TOKEN` ever leaks, an authenticated abuser can run up your embedder bill. Set a daily cost alert in the SiliconFlow console.
+> - **SiliconFlow billing alert** — Prism 1.0 has no per-IP rate-limit middleware yet. If `DASHBOARD_TOKEN` ever leaks, an authenticated abuser can run up your embedder bill. Set a daily cost alert in the SiliconFlow console.
 > - **OS patching** — `unattended-upgrades` on Debian/Ubuntu keeps the kernel and OpenSSH patched without manual `apt upgrade`."
 
 ---
 
 ## Known limits (v1.0)
 
-| Gap in sembr today | Mitigation on this host |
+| Gap in Prism today | Mitigation on this host |
 | --- | --- |
 | No per-IP rate-limit middleware | Add Caddy's `rate_limit` plugin or `limit_req_zone` in nginx against `/api/intents` and `/api/external/*`, cap ~60 req/min/IP. Not configured by this guide. |
 | No global request-body size limit in the app | `client_max_body_size 5m` is in the nginx config above; Caddy default is 10 MiB. |
@@ -510,14 +510,14 @@ These are operator responsibilities, not sembr-specific. Surface them once at th
 | External probe shows 8000 open | `SEMBR_BIND_ADDR` not set to `127.0.0.1` | `grep SEMBR_BIND_ADDR ${SEMBR_DIR}/.env`; should be `127.0.0.1`; if not, fix and `docker compose up -d --force-recreate api` |
 | `ufw enable` dropped the agent's SSH session | The `allow 22/tcp` rule wasn't applied before `--force enable` | Use cloud provider's web/serial console, `sudo ufw disable`, fix |
 | Caddy says `cannot bind: address already in use` for 80 | Another service is on 80 | `ss -ltn \| awk '$4 ~ /:80$/'`; stop that service |
-| Cloudflare Tunnel "connection refused to origin" | sembr stack not up, or wrong port | Run `INSTALL.md` Phase 5; then `curl -s http://127.0.0.1:${PORT}/health` from the VM |
+| Cloudflare Tunnel "connection refused to origin" | Prism stack not up, or wrong port | Run `INSTALL.md` Phase 5; then `curl -s http://127.0.0.1:${PORT}/health` from the VM |
 
 ---
 
 ## What NOT to do (agent guardrails)
 
 - **Don't** `sudo ufw default deny incoming` without first adding `sudo ufw allow 22/tcp` in the same session.
-- **Don't** bind any new public port on this host. sembr's only public surface is 443 (or none, in Cloudflare Tunnel mode).
+- **Don't** bind any new public port on this host. Prism's only public surface is 443 (or none, in Cloudflare Tunnel mode).
 - **Don't** put `${DASHBOARD_TOKEN}` into a Caddyfile / nginx config / `cloudflared` config. It lives in `.env` only; reverse proxies don't need it.
 - **Don't** suggest disabling TLS to "simplify." HTTP-only on a public host leaks `DASHBOARD_TOKEN` on the wire.
 - **Don't** mint a new `DASHBOARD_TOKEN` here — the user has the one from `INSTALL.md` Phase 4 written down already.
@@ -529,10 +529,10 @@ These are operator responsibilities, not sembr-specific. Surface them once at th
 
 ## Reporting security issues
 
-If you find a vulnerability in sembr itself (not in a deployment), report via GitHub's [Private Vulnerability Reporting](https://github.com/Peakstone-Labs/sembr/security/advisories/new). See [`SECURITY.md`](https://github.com/Peakstone-Labs/sembr/blob/main/SECURITY.md) for details.
+If you find a vulnerability in Prism itself (not in a deployment), report via GitHub's [Private Vulnerability Reporting](https://github.com/geegl/Prism/security/advisories/new). See [`SECURITY.md`](https://github.com/geegl/Prism/blob/main/SECURITY.md) for details.
 
 ---
 
 ## Versioning
 
-This guide tracks sembr `main`. For a specific version, prefix the URL with the tag: `https://github.com/Peakstone-Labs/sembr/blob/v1.0.0/agent/PUBLIC_INSTALL.md`.
+This guide tracks Prism `main`. For a specific version, prefix the URL with the tag: `https://github.com/geegl/Prism/blob/v1.0.0/agent/PUBLIC_INSTALL.md`.

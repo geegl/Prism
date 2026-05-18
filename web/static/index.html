@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>sembr dashboard</title>
+<title>Prism dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/dashboard/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
       <polygon points="50,50 30,70 70,70" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
       <circle cx="50" cy="50" r="2.8" fill="#C2A03A"/>
     </svg>
-    <h1 class="brand-name">sembr</h1>
+    <h1 class="brand-name">Prism</h1>
   </div>
   <div class="header-right">
     <span x-show="lastUpdated" x-text="'updated ' + lastUpdated"></span>
@@ -2276,8 +2276,8 @@
       </button>
     </div>
 
-    <!-- sembr fields + RSSHub passthrough, grouped into collapsible sections.
-         RSSHub is a special-marker section (no sembr fields) that renders the
+    <!-- Prism fields + RSSHub passthrough, grouped into collapsible sections.
+         RSSHub is a special-marker section (no Prism fields) that renders the
          passthrough KV editor inline at its declared position in SECTION_DEFS. -->
     <template x-for="section in sections" :key="section.id">
       <section class="settings-section">
@@ -2336,7 +2336,7 @@
           </div>
         </template>
 
-        <!-- ── Standard sembr-fields section ──────────────────────────── -->
+        <!-- ── Standard Prism-fields section ──────────────────────────── -->
         <template x-if="!section.special">
           <div>
             <button class="settings-section-header"
@@ -2440,7 +2440,7 @@
       </button>
       <div class="settings-section-body" x-show="expandedUnknown" x-cloak>
         <p class="muted settings-section-desc">
-          Present in <code>.env</code> but not declared by sembr nor matching the passthrough whitelist.
+          Present in <code>.env</code> but not declared by Prism nor matching the passthrough whitelist.
           Edit <code>.env</code> directly on the host to change these.
         </p>
         <table>

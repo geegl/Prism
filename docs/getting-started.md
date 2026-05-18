@@ -1,7 +1,7 @@
 # Getting Started
 
 !!! tip "Prefer an AI agent do this for you?"
-    `agent/INSTALL.md` in the repo is a step-by-step that an LLM agent (Claude Code, Cursor, OpenClaw, Hermes, …) with shell access can run end-to-end — including hardware checks, parallel image pulls, API-key validation, and an opinionated default for the access-mode choice. Hand the URL [`agent/INSTALL.md`](https://github.com/Peakstone-Labs/sembr/blob/main/agent/INSTALL.md) to your agent and let it drive. The page below is the manual walk-through for when you want to do it yourself.
+    `agent/INSTALL.md` in the repo is a step-by-step that an LLM agent (Claude Code, Cursor, OpenClaw, Hermes, …) with shell access can run end-to-end — including hardware checks, parallel image pulls, API-key validation, and an opinionated default for the access-mode choice. Hand the URL [`agent/INSTALL.md`](https://github.com/geegl/Prism/blob/main/agent/INSTALL.md) to your agent and let it drive. The page below is the manual walk-through for when you want to do it yourself.
 
 ## Prerequisites
 
@@ -11,8 +11,8 @@
 ## 1. Clone and configure
 
 ```bash
-git clone https://github.com/Peakstone-Labs/sembr.git
-cd sembr
+git clone https://github.com/geegl/Prism.git
+cd Prism
 cp .env.example .env
 ```
 
@@ -125,7 +125,7 @@ Per-file size cap is 64 KiB; the reserved name `default` is read-only on both ki
 
 ## Data persistence
 
-Feed list and article fingerprints are stored in `./data/sembr.db` (SQLite, bind-mounted from the host). They survive rebuilds and restarts. Only `rm -rf ./data/` permanently deletes them.
+Feed list and article fingerprints are stored in `./data/prism.db` (SQLite, bind-mounted from the host). They survive rebuilds and restarts. Only `rm -rf ./data/` permanently deletes them.
 
 !!! note "Filesystem requirement"
     Keep `./data/` on a local POSIX-ish filesystem (ext4 / APFS / NTFS local). SQLite WAL mode is unsafe on network shares (NFS, SMB, virtio-9p).

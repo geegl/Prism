@@ -1,16 +1,16 @@
-# sembr
+# Prism
 
 > A self-hosted intent radar — Reverse-RAG matching across RSS, NewsAPI, and Twitter.
 
-**sembr** is a self-hosted intent radar. You describe what you care about once — *"monitor Fed policy impact on emerging-market currencies"* — and it continuously scans RSS feeds, news APIs, and social streams, matches articles to your intent via semantic vectors, and delivers LLM-analyzed digests from whatever angle you configure. No keyword lists, no hand-tuned filters. Telegram / Discord / Slack channels and a local LLM backend are scaffolded by the plugin seams and on the post-1.0 roadmap.
+**Prism** is a self-hosted intent radar. You describe what you care about once — *"monitor Fed policy impact on emerging-market currencies"* — and it continuously scans RSS feeds, news APIs, and social streams, matches articles to your intent via semantic vectors, and delivers LLM-analyzed digests from whatever angle you configure. No keyword lists, no hand-tuned filters. Telegram / Discord / Slack channels and a local LLM backend are scaffolded by the plugin seams and on the post-1.0 roadmap.
 
 ## How it works
 
 Traditional RAG: user query → search documents → answer.
 
-**Reverse RAG (sembr)**: pre-stored intent vector → continuously scan incoming articles → push semantic matches.
+**Reverse RAG (Prism)**: pre-stored intent vector → continuously scan incoming articles → push semantic matches.
 
-You describe what you care about once. sembr does the watching.
+You describe what you care about once. Prism does the watching.
 
 ```
 RSS Feeds
@@ -53,4 +53,4 @@ Each intent picks its own schedule — cron-mode (`hourly` / `daily` / `weekly` 
 
 ## License
 
-[Apache-2.0](https://github.com/Peakstone-Labs/sembr/blob/main/LICENSE) · Built by [Peakstone Labs](https://github.com/Peakstone-Labs)
+[Apache-2.0](https://github.com/geegl/Prism/blob/main/LICENSE) · Built by [Peakstone Labs](https://github.com/Peakstone-Labs)

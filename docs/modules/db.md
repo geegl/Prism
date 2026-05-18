@@ -15,7 +15,7 @@ For column-by-column schema (types, defaults, constraints, indexes), see [db Sch
 ## Not in scope
 
 - Vector storage (lives in `vector_store`, on Qdrant)
-- Connection pooling — sembr uses a single shared connection
+- Connection pooling — Prism uses a single shared connection
 - Schema versioning beyond `ALTER TABLE … ADD COLUMN` idempotent migrations
 - Transactions across processes — single-process only
 
@@ -122,7 +122,7 @@ await list_all_tags(conn) -> dict[int, list[str]]
 
 ### event_buffer (`event_buffer.py`)
 
-DDL-only module. Business logic for absorb/flush lives in `sembr/matcher/event_buffer.py`.
+DDL-only module. Business logic for absorb/flush lives in `prism/matcher/event_buffer.py`.
 
 ```python
 await init_event_buffer_tables(conn)

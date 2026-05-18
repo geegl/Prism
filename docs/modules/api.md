@@ -81,8 +81,8 @@ The status endpoint reads the same in-memory task. Because the storage is per-pr
 - **Header-only auth**: every endpoint depends on an `X-Dashboard-Token` HTTP header, never a cookie. The cookie path that the dashboard middleware accepts elsewhere would let any logged-in browser tab CSRF a settings save; the explicit header dependency closes that hole. Empty `dashboard_token` is treated as "no auth configured" so dev mode stays usable, but production deployments must set one.
 - **Schema-driven UI**: `GET /schema` introspects `Settings.model_fields` to derive each field's type (`str` / `int` / `float` / `bool` / `secret` / `enum` / `path`), constraints (`ge`/`le`), and description. The frontend renders a form from this without hardcoding any field. Hidden fields (currently `EMBEDDER_BACKEND`) stay on disk untouched but are filtered out of the schema and values responses.
 - **Mask sentinel**: secret-typed fields and passthrough variables whose name contains a sensitive substring (`TOKEN`, `COOKIE`, `SECRET`, `KEY`, `PASSWORD`, `SESSION`) are returned as `••••••`. When the client sends the same sentinel back via `POST /save`, the existing on-disk value is preserved untouched. This is what lets the operator save unrelated changes without ever exposing the secret in the HTTP body. Adding a brand-new key with the literal sentinel as its value is rejected with `422`.
-- **Passthrough whitelist**: keys outside the sembr settings model must match the strict `^[A-Z][A-Z0-9_]*$` pattern AND begin with one of `TWITTER_`, `TELEGRAM_`, `GITHUB_`, `RSSHUB_`, `SOCIAL_`, `OPENAI_`. The whitelist exists so RSSHub can add new sources without a sembr code change but a malicious key can't slip into the file.
-- **Restart orchestration**: a save that touches a sembr field triggers an api self-restart (delayed `SIGTERM` so the response can flush first, then `restart: unless-stopped` brings the container back); a save that touches a passthrough field triggers a force-recreate of the RSSHub service via `docker compose up -d --force-recreate --no-deps rsshub`. RSSHub failures are downgraded to a `200` response with `rsshub_restart_failed=true` so the api self-restart always still happens — disk and process state converge regardless of the RSSHub outcome.
+- **Passthrough whitelist**: keys outside the Prism settings model must match the strict `^[A-Z][A-Z0-9_]*$` pattern AND begin with one of `TWITTER_`, `TELEGRAM_`, `GITHUB_`, `RSSHUB_`, `SOCIAL_`, `OPENAI_`. The whitelist exists so RSSHub can add new sources without a Prism code change but a malicious key can't slip into the file.
+- **Restart orchestration**: a save that touches a Prism field triggers an api self-restart (delayed `SIGTERM` so the response can flush first, then `restart: unless-stopped` brings the container back); a save that touches a passthrough field triggers a force-recreate of the RSSHub service via `docker compose up -d --force-recreate --no-deps rsshub`. RSSHub failures are downgraded to a `200` response with `rsshub_restart_failed=true` so the api self-restart always still happens — disk and process state converge regardless of the RSSHub outcome.
 
 The `.env` writer (`settings_envfile.py`) is hand-rolled rather than `python-dotenv` because the latter rewrites the whole file on every save and drops the section header comments operators rely on for navigation. The implementation preserves comments, blank lines, and group ordering verbatim, and is backed by a `.env.bak` copy taken before each write — direct in-place writes (rather than tmp+rename) avoid `EBUSY` from Docker Desktop's bind-mounted file system.
 
@@ -107,26 +107,26 @@ When `DASHBOARD_TOKEN` is empty, both surfaces let every request through. This i
 
 ## Configuration
 
-The api router itself reads no configuration directly — all settings come through `Settings` (`sembr.config`) and are accessed via `request.app.state.settings`. The fields that affect routing behavior:
+The api router itself reads no configuration directly — all settings come through `Settings` (`prism.config`) and are accessed via `request.app.state.settings`. The fields that affect routing behavior:
 
 | Field | Used by | Purpose |
 |---|---|---|
 | `dashboard_token` | settings router auth, dashboard middleware | Shared secret; empty disables auth |
 
-The prompts root is a module-level constant `sembr.summarizer.templates.PROMPTS_DIR` (= `Path("/app/prompts")`) — not a Settings field. The legacy `Settings.prompts_dir` was removed in the template-management refactor; both `prompts.py` and `intents.py::_validate_templates` now read the constant directly.
+The prompts root is a module-level constant `prism.summarizer.templates.PROMPTS_DIR` (= `Path("/app/prompts")`) — not a Settings field. The legacy `Settings.prompts_dir` was removed in the template-management refactor; both `prompts.py` and `intents.py::_validate_templates` now read the constant directly.
 
 ## Upstream dependencies
 
-- `sembr.db.*` — SQLite CRUD helpers for feeds, intents, match_seen
-- `sembr.vector_store.intents` — Qdrant point upsert / payload update / delete; `ALIAS_NAME` for collection routing
-- `sembr.vector_store.qdrant.extract_point_vector` — used by PUT to re-cache a vector for a previously-disabled event-mode intent
-- `sembr.matcher.jobs` — register / unregister / re-register intent jobs in APScheduler
-- `sembr.matcher.event_cache` — `EventIntentEntry` for the in-process event-mode cache
-- `sembr.matcher.scan` — scan-once execution path for fire endpoints
-- `sembr.matcher.fire_tasks` / `sembr.collector.fire_tasks` — in-memory task registries with throttling
-- `sembr.collector.scheduler` — `add_feed_job`, `remove_feed_job`, `get_host_limiter()`, `SOURCE_REGISTRY`
-- `sembr.summarizer.templates` — `PROMPTS_DIR`, `BUILTIN_NAMES`, `MAX_TEMPLATE_BYTES`, plus the read helpers (`template_path`, `template_exists`, `list_templates`, `load_template`) and write helpers (`save_template_atomic`, `delete_template`, `rename_template`, `try_render`) consumed by `prompts.py`
-- `sembr.db.intents` — `list_template_refs`, `rename_intent_template` (the cascade UPDATE for the rename endpoint, wrapped by `prompts.py` in `db.sqlite.transaction()`)
+- `prism.db.*` — SQLite CRUD helpers for feeds, intents, match_seen
+- `prism.vector_store.intents` — Qdrant point upsert / payload update / delete; `ALIAS_NAME` for collection routing
+- `prism.vector_store.qdrant.extract_point_vector` — used by PUT to re-cache a vector for a previously-disabled event-mode intent
+- `prism.matcher.jobs` — register / unregister / re-register intent jobs in APScheduler
+- `prism.matcher.event_cache` — `EventIntentEntry` for the in-process event-mode cache
+- `prism.matcher.scan` — scan-once execution path for fire endpoints
+- `prism.matcher.fire_tasks` / `prism.collector.fire_tasks` — in-memory task registries with throttling
+- `prism.collector.scheduler` — `add_feed_job`, `remove_feed_job`, `get_host_limiter()`, `SOURCE_REGISTRY`
+- `prism.summarizer.templates` — `PROMPTS_DIR`, `BUILTIN_NAMES`, `MAX_TEMPLATE_BYTES`, plus the read helpers (`template_path`, `template_exists`, `list_templates`, `load_template`) and write helpers (`save_template_atomic`, `delete_template`, `rename_template`, `try_render`) consumed by `prompts.py`
+- `prism.db.intents` — `list_template_refs`, `rename_intent_template` (the cascade UPDATE for the rename endpoint, wrapped by `prompts.py` in `db.sqlite.transaction()`)
 
 ## Downstream consumers
 

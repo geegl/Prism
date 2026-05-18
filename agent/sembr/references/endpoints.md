@@ -1,6 +1,6 @@
 # Endpoint surface
 
-Authoritative schema: `GET /openapi.json`. This page is a curated subset tracking sembr **1.0**.
+Authoritative schema: `GET /openapi.json`. This page is a curated subset tracking Prism **1.0**.
 
 ## Sanity / discovery (read-only)
 

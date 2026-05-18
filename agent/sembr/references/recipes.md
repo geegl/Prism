@@ -1,6 +1,6 @@
 # Curl and Python recipes
 
-Copy-paste against any running sembr instance. Replace `BASE` and `TOKEN` with your values.
+Copy-paste against any running Prism instance. Replace `BASE` and `TOKEN` with your values.
 
 ## Setup (bash)
 

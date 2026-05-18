@@ -17,8 +17,8 @@ uv sync --extra dev
 ### Run static checks (any platform)
 
 ```bash
-uv run python -m py_compile sembr/**/*.py
-uv run python -c "import sembr, sembr.api, sembr.collector, sembr.embedder, sembr.vector_store, sembr.matcher, sembr.summarizer, sembr.notifier, sembr.db, sembr.dashboard, sembr.logbus; print('ok')"
+uv run python -m py_compile prism/**/*.py
+uv run python -c "import prism, prism.api, prism.collector, prism.embedder, prism.vector_store, prism.matcher, prism.summarizer, prism.notifier, prism.db, prism.dashboard, prism.logbus; print('ok')"
 uv run pytest tests/ -v
 ```
 
@@ -37,8 +37,8 @@ See [Architecture](architecture.md) for the data flow and design decisions, and 
 
 ## Adding a new RSS-style source
 
-1. Subclass `sembr.collector.base.BaseSource`. Implement `fetch(since)` returning `tuple[int, int, list[RawArticle]]` (items_seen, items_new, parsed) and `config_schema()` returning a JSON Schema dict
-2. Register in `SOURCE_REGISTRY` in `sembr.collector.scheduler` — the dashboard's create-feed form reads from this dict, so the new source appears immediately
+1. Subclass `prism.collector.base.BaseSource`. Implement `fetch(since)` returning `tuple[int, int, list[RawArticle]]` (items_seen, items_new, parsed) and `config_schema()` returning a JSON Schema dict
+2. Register in `SOURCE_REGISTRY` in `prism.collector.scheduler` — the dashboard's create-feed form reads from this dict, so the new source appears immediately
 3. Add a unit test under `tests/collector/`
 
 A `pyproject.toml` entry-points discovery layer is on the post-1.0 roadmap; the hardcoded registry is the contract today.
@@ -46,9 +46,9 @@ A `pyproject.toml` entry-points discovery layer is on the post-1.0 roadmap; the 
 ## Adding a new notification channel
 
 1. Define a Pydantic config model with a unique `type: Literal["x"]` discriminator and any per-channel fields (recipient list, webhook URL, etc.)
-2. Add the new config to the `Intent.channels` discriminated union in `sembr.models`
-3. Subclass `sembr.notifier.base.BaseChannel` — note that `BaseChannel` is a **marker ABC with no abstract methods** because per-channel `send()` signatures legitimately diverge; define whatever shape your channel needs
-4. Add an `isinstance(ch, XConfig)` arm to the dispatcher in `sembr.main` that calls into your channel
+2. Add the new config to the `Intent.channels` discriminated union in `prism.models`
+3. Subclass `prism.notifier.base.BaseChannel` — note that `BaseChannel` is a **marker ABC with no abstract methods** because per-channel `send()` signatures legitimately diverge; define whatever shape your channel needs
+4. Add an `isinstance(ch, XConfig)` arm to the dispatcher in `prism.main` that calls into your channel
 5. Wrap your top-level `send()` in `try / except` and never raise — a delivery failure must not abort the remaining channels in the same tick or crash the summarizer's tick loop. The dispatcher independently logs and swallows; this is intentional defense-in-depth
 
 ## Commit style

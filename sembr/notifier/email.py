@@ -202,7 +202,7 @@ class EmailChannel(BaseChannel):
         digest_date = datetime.now(tz).strftime("%Y%m%d")
         html_body = self._render_html(intent_name, summary_html, rendered, digest_date)
 
-        subject = f"[Sembr] {intent_name} - {digest_date}"
+        subject = f"[Prism] {intent_name} - {digest_date}"
 
         msg = MIMEText(html_body, "html", "utf-8")
 
@@ -277,7 +277,7 @@ class EmailChannel(BaseChannel):
             return
 
         short_reason = reason.split("\n")[0][:120]
-        subject = f"[Sembr][error] {intent_name} — {kind} template '{name}' — {short_reason}"
+        subject = f"[Prism][error] {intent_name} — {kind} template '{name}' — {short_reason}"
         html_body = self._render_error_html(intent_name, kind, name, reason)
         msg = MIMEText(html_body, "html", "utf-8")
         msg["Subject"] = subject

@@ -2,9 +2,9 @@
 
 ## Reverse RAG
 
-sembr inverts the standard RAG query pattern:
+Prism inverts the standard RAG query pattern:
 
-| | Traditional RAG | sembr (Reverse RAG) |
+| | Traditional RAG | Prism (Reverse RAG) |
 |-|-----------------|---------------------|
 | When | On user query | Continuously, on each intent's own schedule |
 | What is stored | Documents | User intent vectors |
@@ -71,7 +71,7 @@ Two layers:
 
 ## Prompt templates
 
-Templates are flat `.md` files under `/app/prompts/{system,instruction}/`, bind-mounted **read-write** from the host's `./prompts/` so the dashboard can edit them at runtime. The summarizer reads the file on every tick (`sembr/summarizer/templates.py::load_template`) — there is no in-memory cache to invalidate, so a host-side or dashboard-driven save reaches the next digest with no restart.
+Templates are flat `.md` files under `/app/prompts/{system,instruction}/`, bind-mounted **read-write** from the host's `./prompts/` so the dashboard can edit them at runtime. The summarizer reads the file on every tick (`prism/summarizer/templates.py::load_template`) — there is no in-memory cache to invalidate, so a host-side or dashboard-driven save reaches the next digest with no restart.
 
 ```
 templates layer (filesystem-only on save/delete; cross-boundary on rename):
@@ -82,7 +82,7 @@ templates layer (filesystem-only on save/delete; cross-boundary on rename):
                                                             (UPDATE failure → reverse os.rename)
 ```
 
-The reserved name `default` is enforced both at the API layer (HTTP 403 on writes / 422 on reuse-as-target) and in the `BUILTIN_NAMES` frozenset in `sembr/summarizer/templates.py`. Per-file size cap is 64 KiB. Strict placeholder validation (`try_render`) runs on every save so a typo in `{intent_text}` cannot poison the next digest. Rename is the only template operation that crosses into SQLite: the file move runs first, the cascade `UPDATE intents SET {kind}_template = ?` runs inside `db.sqlite.transaction()` afterwards, and a SQLite failure triggers reverse `os.rename` so file and DB never diverge.
+The reserved name `default` is enforced both at the API layer (HTTP 403 on writes / 422 on reuse-as-target) and in the `BUILTIN_NAMES` frozenset in `prism/summarizer/templates.py`. Per-file size cap is 64 KiB. Strict placeholder validation (`try_render`) runs on every save so a typo in `{intent_text}` cannot poison the next digest. Rename is the only template operation that crosses into SQLite: the file move runs first, the cascade `UPDATE intents SET {kind}_template = ?` runs inside `db.sqlite.transaction()` afterwards, and a SQLite failure triggers reverse `os.rename` so file and DB never diverge.
 
 ## Delivery
 

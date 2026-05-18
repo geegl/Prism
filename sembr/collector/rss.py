@@ -18,7 +18,7 @@ from sembr.collector.base import BaseSource, RawArticle
 
 logger = logging.getLogger(__name__)
 
-_USER_AGENT = "sembr/0.1 feedparser"
+_USER_AGENT = "prism/0.1 feedparser"
 
 
 class FetchError(Exception):

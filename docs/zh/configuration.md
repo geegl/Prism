@@ -1,13 +1,13 @@
 # 配置参考
 
-sembr 使用 `pydantic-settings`，优先级从高到低（高优先级覆盖低优先级）：
+Prism 使用 `pydantic-settings`，优先级从高到低（高优先级覆盖低优先级）：
 
 ```
 shell 环境变量
     │
 .env 文件
     │
-sembr.yaml 文件（可选，位于工作目录）
+prism.yaml 文件（可选，位于工作目录）
     │
 内置默认值
 ```
@@ -32,7 +32,7 @@ LLM 默认共享同一把 Key（SiliconFlow 同时托管 BGE-M3 和 DeepSeek-V4-
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
 | `QDRANT_URL` | `http://qdrant:6333` | Qdrant 服务地址。打包的 `docker-compose.yml` 已配好这个地址 |
-| `SQLITE_PATH` | `/app/data/sembr.db` | 容器内 SQLite 数据库路径。宿主机通过 compose bind mount 把 `./data/` 挂到这里 |
+| `SQLITE_PATH` | `/app/data/prism.db` | 容器内 SQLite 数据库路径。宿主机通过 compose bind mount 把 `./data/` 挂到这里 |
 | `SEMBR_HOST_PORT` | `8000` | 宿主机暴露端口。容器内绑定端口在 Dockerfile CMD 里硬编码为 `8000`，宿主侧从这里改 |
 
 ## 向量化（Embedder）
@@ -98,7 +98,7 @@ LLM 默认共享同一把 Key（SiliconFlow 同时托管 BGE-M3 和 DeepSeek-V4-
 
 每次 digest tick 重读盘（不缓存）——宿主机直接编辑也是下一轮摘要立即生效，无需重启。保留名 `default` 在两个子目录里都存在、与项目一同发布、API 层只读（PUT/DELETE/rename 返回 403；创建或重命名为 `default` 返回 422）。单文件上限 **64 KiB**（PUT 超限返回 422），不接受空内容（422）。生产部署时容器 UID 与宿主机权限的注意事项见 README "Production deployment" 段。
 
-> 旧的 `SEMBR_PROMPTS_DIR` 环境变量在 template-management 重构里已经移除。测试如需重定向到临时目录，请用 `monkeypatch.setattr("sembr.summarizer.templates.PROMPTS_DIR", tmp_path)`。
+> 旧的 `SEMBR_PROMPTS_DIR` 环境变量在 template-management 重构里已经移除。测试如需重定向到临时目录，请用 `monkeypatch.setattr("prism.summarizer.templates.PROMPTS_DIR", tmp_path)`。
 
 ## Lifespan / 关停
 
@@ -114,7 +114,7 @@ LLM 默认共享同一把 Key（SiliconFlow 同时托管 BGE-M3 和 DeepSeek-V4-
 
 ## RSSHub 透传变量
 
-下列环境变量原样透传给打包的 RSSHub 容器——它们由 RSSHub 自己读，不被 sembr 代码消费。设置编辑器接受新键的条件:符合 `^[A-Z][A-Z0-9_]*$` 且以下列前缀之一开头:`TWITTER_`、`TELEGRAM_`、`GITHUB_`、`RSSHUB_`、`SOCIAL_`、`OPENAI_`。
+下列环境变量原样透传给打包的 RSSHub 容器——它们由 RSSHub 自己读，不被 Prism 代码消费。设置编辑器接受新键的条件:符合 `^[A-Z][A-Z0-9_]*$` 且以下列前缀之一开头:`TWITTER_`、`TELEGRAM_`、`GITHUB_`、`RSSHUB_`、`SOCIAL_`、`OPENAI_`。
 
 | 变量 | 用途 | 备注 |
 |---|---|---|

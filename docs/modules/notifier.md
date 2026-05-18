@@ -84,11 +84,11 @@ class EmailChannel(BaseChannel):
 4. Convert each citation's `published_at` to a display string in that timezone; format the matcher's `score` (if present) as a `0.NN` badge
 5. Convert the LLM's Markdown summary to HTML, replacing `[N]` references with `<sup><a href="#cite-N">[N]</a></sup>` anchors. References outside `1..len(citations)` are silently dropped — LLMs occasionally hallucinate `[7]` in a 4-citation digest, and producing dead anchors hurts more than the missing reference
 6. Render `templates/email_digest.html.jinja2` with autoescape on
-7. Wrap the HTML in `multipart/related` with the brand logo attached as an inline image (`Content-ID: <sembr-logo>`) when the bundled logo file is present; degrade to a single-part `text/html` message otherwise
+7. Wrap the HTML in `multipart/related` with the brand logo attached as an inline image (`Content-ID: <prism-logo>`) when the bundled logo file is present; degrade to a single-part `text/html` message otherwise
 8. Build To / Cc headers from the config; **Bcc is not placed in headers** — only into the SMTP envelope (RCPT TO), so recipients cannot see who else is copied
 9. Hand the message off to `smtplib` on a background thread via `asyncio.to_thread` (smtplib is sync; the event loop must not block on a slow MTA)
 
-`send_error` follows the same shape but uses a different template (`email_template_error.html.jinja2`) and a different subject (`[sembr][error] {intent} — {kind} template '{name}' — {reason}`). It exists because a renamed or syntactically broken prompt template produces no digest at all — the operator needs an active alert, not silence on the next cron tick.
+`send_error` follows the same shape but uses a different template (`email_template_error.html.jinja2`) and a different subject (`[Prism][error] {intent} — {kind} template '{name}' — {reason}`). It exists because a renamed or syntactically broken prompt template produces no digest at all — the operator needs an active alert, not silence on the next cron tick.
 
 Both methods are wrapped in a top-level `try / except` that logs and swallows. The dispatcher in `main.py` independently logs and swallows; this is intentional defense-in-depth because either side suffering an exception silently is strictly worse than a duplicate log line.
 
@@ -113,14 +113,14 @@ Both methods are wrapped in a top-level `try / except` that logs and swallows. T
 | `smtp_use_ssl` | `False` | Use `SMTP_SSL` directly (port 465 style). When `True`, `smtp_use_starttls` is ignored |
 | `display_timezone` | `Asia/Shanghai` | Server-wide default timezone — surfaced to the dashboard. **Not** consulted for email rendering: the per-intent timezone is used. Kept for cross-channel UI consistency |
 
-The path string surfaced inside the `send_error` body (`/app/prompts`) is read directly from the module-level `sembr.summarizer.templates.PROMPTS_DIR` constant — not from a Settings field. The legacy `Settings.prompts_dir` was removed in the template-management refactor.
+The path string surfaced inside the `send_error` body (`/app/prompts`) is read directly from the module-level `prism.summarizer.templates.PROMPTS_DIR` constant — not from a Settings field. The legacy `Settings.prompts_dir` was removed in the template-management refactor.
 
 The per-intent timezone lives on the `Intent` row (`intents.timezone`, schema default `'UTC'`). The dispatcher in `main.py` reads it at send time and threads it through `EmailChannel.send(intent_timezone=...)`.
 
 ## Upstream dependencies
 
 - `config.Settings` — SMTP host / port / credentials / TLS flags
-- `sembr.summarizer.templates.PROMPTS_DIR` — path string surfaced in the operator-facing error email
+- `prism.summarizer.templates.PROMPTS_DIR` — path string surfaced in the operator-facing error email
 - `summarizer.models.SummaryResult` — input to `send`; `Citation.score` and `Citation.published_at` drive the per-source line in the rendered HTML
 - `db.intents.Intent` — `name`, `channels`, `timezone` are read by the dispatcher in `main.py` and passed to `send` per call
 

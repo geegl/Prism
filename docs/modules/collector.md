@@ -53,7 +53,7 @@ class FetchError(Exception): ...
 
 Per-fetch behaviour:
 
-- `httpx.AsyncClient(timeout=..., follow_redirects=True)` with `User-Agent: sembr/0.1 feedparser`
+- `httpx.AsyncClient(timeout=..., follow_redirects=True)` with `User-Agent: prism/0.1 feedparser`
 - Raises `FetchError` on HTTP failure or unparseable feed (no entries + bozo or unrecognised version) so the caller does not advance the cursor and re-tries the same `since` window next tick
 - Falls back through `entry.content` → `entry.summary` → `entry.title`, classifying as `full` / `summary` / `stub` / `title_only`
 - Strips HTML tags AND decodes entities (`&amp;` → `&`) so the embedder sees the text the article meant

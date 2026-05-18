@@ -1,6 +1,6 @@
 <!--
-Thanks for contributing to sembr! Please fill in the sections below.
-感谢为 sembr 贡献！请填写以下内容。
+Thanks for contributing to Prism! Please fill in the sections below.
+感谢为 Prism 贡献！请填写以下内容。
 -->
 
 ## Summary / 概述

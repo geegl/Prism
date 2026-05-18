@@ -1,8 +1,8 @@
-# Contributing to sembr
+# Contributing to Prism
 
 [中文版 / Chinese version](./CONTRIBUTING.zh-CN.md)
 
-Thanks for your interest in sembr! This document covers how to set up a development environment, our code style and commit conventions, and the pull-request flow.
+Thanks for your interest in Prism! This document covers how to set up a development environment, our code style and commit conventions, and the pull-request flow.
 
 By participating in this project you agree to abide by our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
@@ -26,8 +26,8 @@ By participating in this project you agree to abide by our [Code of Conduct](./C
 ### Clone and install
 
 ```bash
-git clone https://github.com/Peakstone-Labs/sembr.git
-cd sembr
+git clone https://github.com/geegl/Prism.git
+cd Prism
 uv sync --extra dev
 ```
 
@@ -46,7 +46,7 @@ A few tests are currently expected to fail on `main` (`test_restart_endpoint`, `
 See the `Quickstart` section of [README.md](./README.md) for the Docker Compose flow. For local Python iteration:
 
 ```bash
-uv run uvicorn sembr.app:app --reload
+uv run uvicorn prism.app:app --reload
 ```
 
 ## Code style
@@ -83,7 +83,7 @@ CI rejects any new `.py` missing this header. If you add a new module, just incl
 
 CI also rejects PRs that introduce:
 
-- References to the private `sembr-dev-docs` repo or `design.md` paths
+- References to the private `prism-dev-docs` repo or `design.md` paths
 - Internal-numbering identifiers matching `Dxx` / `Rxx` / `DDxx` (a `noqa: D[0-9]` carve-out exists for legitimate pydocstyle rule codes)
 
 If you trip these by accident, the CI message will tell you the offending file.
@@ -140,15 +140,15 @@ feat!: rename DASHBOARD_TOKEN env var to SEMBR_API_TOKEN
 1. **Fork** the repo and create a feature branch off `main`
 2. **Make your changes** following the style rules above
 3. **Run `uvx ruff format --check .` and `uv run pytest`** locally
-4. **Push** your branch and open a PR against `Peakstone-Labs/sembr:main`
+4. **Push** your branch and open a PR against `geegl/Prism:main`
 5. **Fill out the PR template** including the Contributor Acknowledgment checkboxes
-6. **Wait for review** — sembr is maintained by one person as a side project, so reviews may take a few days, especially around weekends and holidays. A polite ping on the PR after a week is fine.
+6. **Wait for review** — Prism is maintained by one person as a side project, so reviews may take a few days, especially around weekends and holidays. A polite ping on the PR after a week is fine.
 
 CI runs automatically on every PR. The strict gates (format, SPDX, defensive greps) must pass; advisory checks (lint, full pytest) are informational.
 
 ## License of your contribution
 
-sembr is licensed under [Apache-2.0](./LICENSE). By submitting a pull request you confirm that:
+Prism is licensed under [Apache-2.0](./LICENSE). By submitting a pull request you confirm that:
 
 - You wrote the code yourself (or have the right to submit it), and
 - You agree to license your contribution under Apache-2.0

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a defect in sembr
+description: Report a defect in Prism
 title: "[bug] "
 labels: ["bug"]
 body:
@@ -8,8 +8,8 @@ body:
       value: |
         Thanks for taking the time to report a bug! Filling in every field below makes triage dramatically faster.
 
-        - For **how-to questions** or open-ended ideas, please use [Discussions](https://github.com/Peakstone-Labs/sembr/discussions) instead.
-        - For **security vulnerabilities**, please use [Private Vulnerability Reporting](https://github.com/Peakstone-Labs/sembr/security/advisories/new) — do **not** file a public issue.
+        - For **how-to questions** or open-ended ideas, please use [Discussions](https://github.com/geegl/Prism/discussions) instead.
+        - For **security vulnerabilities**, please use [Private Vulnerability Reporting](https://github.com/geegl/Prism/security/advisories/new) — do **not** file a public issue.
 
   - type: textarea
     id: description
@@ -25,7 +25,7 @@ body:
       label: Steps to reproduce
       description: Minimal steps that trigger the bug.
       placeholder: |
-        1. Start sembr with `...`
+        1. Start Prism with `...`
         2. Open `/...`
         3. Click `...`
     validations:
@@ -41,7 +41,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: sembr version / commit
+      label: Prism version / commit
       description: Release tag or output of `git rev-parse --short HEAD`
     validations:
       required: true

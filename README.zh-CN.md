@@ -218,4 +218,4 @@ Python 3.12 · FastAPI 0.115 · Pydantic v2 · APScheduler 3.11 · aiosqlite (WA
 
 ## 开源协议
 
-Apache-2.0。基于 [sembr](https://github.com/Peakstone-Labs/sembr)（Peakstone Labs）构建，集成了 AIHOT 信源、质量评分和每日报告功能。
+Apache-2.0。Prism 集成了 AIHOT 信源、质量评分和每日报告功能。

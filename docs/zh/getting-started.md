@@ -8,8 +8,8 @@
 ## 第一步：克隆并配置
 
 ```bash
-git clone https://github.com/Peakstone-Labs/sembr.git
-cd sembr
+git clone https://github.com/geegl/Prism.git
+cd Prism
 cp .env.example .env
 ```
 
@@ -98,7 +98,7 @@ curl -X POST http://localhost:8000/intents \
 
 ## 数据持久化
 
-Feed 列表和文章指纹存储在 `./data/sembr.db`（SQLite，从宿主机挂载）。重建镜像和重启容器后数据仍然保留，只有 `rm -rf ./data/` 才会永久删除。
+Feed 列表和文章指纹存储在 `./data/prism.db`（SQLite，从宿主机挂载）。重建镜像和重启容器后数据仍然保留，只有 `rm -rf ./data/` 才会永久删除。
 
 !!! note "文件系统要求"
     `./data/` 必须放在本地文件系统（ext4 / APFS / NTFS 本地盘）。SQLite WAL 模式在网络共享路径（NFS、SMB、virtio-9p）下不安全。

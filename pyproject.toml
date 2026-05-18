@@ -63,12 +63,12 @@ dev = [
 ]
 
 [project.urls]
-Homepage      = "https://github.com/Peakstone-Labs/sembr"
-Documentation = "https://peakstone-labs.github.io/sembr"
-Repository    = "https://github.com/Peakstone-Labs/sembr"
-Issues        = "https://github.com/Peakstone-Labs/sembr/issues"
-Changelog     = "https://github.com/Peakstone-Labs/sembr/blob/main/CHANGELOG.md"
-"Release notes" = "https://github.com/Peakstone-Labs/sembr/releases"
+Homepage      = "https://github.com/geegl/Prism"
+Documentation = "https://geegl.github.io/Prism"
+Repository    = "https://github.com/geegl/Prism"
+Issues        = "https://github.com/geegl/Prism/issues"
+Changelog     = "https://github.com/geegl/Prism/blob/main/CHANGELOG.md"
+"Release notes" = "https://github.com/geegl/Prism/releases"
 
 [build-system]
 requires = ["hatchling"]
@@ -100,7 +100,7 @@ select = [
 ]
 ignore = [
     "E501",     # line length handled by formatter
-    "E402",     # sembr uses module-level lazy imports to avoid cycles
+    "E402",     # Prism uses module-level lazy imports to avoid cycles
     "B008",     # FastAPI Depends() in defaults
     "SIM117",   # nested with-statements often clearer for async context managers
     "ASYNC109", # async timeout kwarg — false positives with httpx.timeout / explicit asyncio.wait_for
@@ -119,4 +119,3 @@ known-first-party = ["sembr"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-

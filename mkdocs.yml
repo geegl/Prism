@@ -1,8 +1,8 @@
-site_name: sembr
+site_name: Prism
 site_description: Intent-driven news monitoring via Reverse RAG
-site_url: https://peakstone-labs.github.io/sembr
-repo_url: https://github.com/Peakstone-Labs/sembr
-repo_name: Peakstone-Labs/sembr
+site_url: https://geegl.github.io/Prism
+repo_url: https://github.com/geegl/Prism
+repo_name: geegl/Prism
 edit_uri: edit/main/docs/
 
 theme:

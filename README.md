@@ -281,4 +281,4 @@ Runs comfortably on **4 GB RAM** — measured baseline is ~1.5 GB across the thr
 
 ## License
 
-Apache-2.0. Built on [sembr](https://github.com/Peakstone-Labs/sembr) by Peakstone Labs, with AIHOT integration, quality scoring, and daily reports.
+Apache-2.0. Prism integrates AIHOT sources, quality scoring, and daily reports.

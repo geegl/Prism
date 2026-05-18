@@ -1,4 +1,4 @@
-# sembr dashboard frontend
+# Prism dashboard frontend
 
 Plain HTML + Alpine.js + Chart.js. **Zero build toolchain**: no `package.json`, no
 Node, no bundler. Edit a `.js` / `.html` / `.css` file, refresh the browser,
@@ -37,7 +37,7 @@ drawer works for at least one feed and the embedder.
 
 ## Disabling the dashboard
 
-If `web/static/index.html` is missing at startup, `sembr/main.py` skips the
+If `web/static/index.html` is missing at startup, `prism/main.py` skips the
 `StaticFiles` mount and logs an INFO line. The JSON API at `/api/dashboard/*`
 remains available — useful for CLI tooling or a custom UI built on top.
 

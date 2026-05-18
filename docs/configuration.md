@@ -1,13 +1,13 @@
 # Configuration
 
-sembr uses `pydantic-settings` with a four-level priority chain (highest wins):
+Prism uses `pydantic-settings` with a four-level priority chain (highest wins):
 
 ```
 shell environment variables
     │
 .env file
     │
-sembr.yaml file (optional, in CWD)
+prism.yaml file (optional, in CWD)
     │
 built-in defaults
 ```
@@ -32,7 +32,7 @@ The same key is reused as `LLM_API_KEY` by default — SiliconFlow hosts both BG
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `QDRANT_URL` | `http://qdrant:6333` | Qdrant server URL. The bundled `docker-compose.yml` provisions this address |
-| `SQLITE_PATH` | `/app/data/sembr.db` | SQLite database path inside the container. The host maps `./data/` here via the compose bind mount |
+| `SQLITE_PATH` | `/app/data/prism.db` | SQLite database path inside the container. The host maps `./data/` here via the compose bind mount |
 | `SEMBR_HOST_PORT` | `8000` | Host port exposed by Docker Compose. The in-container bind port is hardcoded to `8000` in the Dockerfile CMD; override the host side here |
 
 ## Embedder
@@ -98,7 +98,7 @@ The prompts root is fixed at `/app/prompts` inside the container — it is **not
 
 Templates are read on every digest tick (no caching) — host-side edits take effect on the next summary, no restart needed. The reserved name `default` exists in both subdirectories, ships with the project, and is read-only via the API (HTTP 403 on PUT/DELETE/rename, HTTP 422 if you try to create or rename to it). Per-file size cap is **64 KiB** (HTTP 422 on oversize PUT). Empty content is also rejected (HTTP 422). For container-UID / host-permission considerations on production deployments, see the README "Production deployment" section.
 
-> The legacy `SEMBR_PROMPTS_DIR` environment variable was removed in the template-management refactor. Tests can redirect the prompts root via `monkeypatch.setattr("sembr.summarizer.templates.PROMPTS_DIR", tmp_path)` instead.
+> The legacy `SEMBR_PROMPTS_DIR` environment variable was removed in the template-management refactor. Tests can redirect the prompts root via `monkeypatch.setattr("prism.summarizer.templates.PROMPTS_DIR", tmp_path)` instead.
 
 ## Lifespan / shutdown
 
@@ -114,7 +114,7 @@ Templates are read on every digest tick (no caching) — host-side edits take ef
 
 ## RSSHub passthrough variables
 
-These environment variables are forwarded as-is to the bundled RSSHub container — they are read by RSSHub itself, not by sembr code. The settings editor accepts new keys that match `^[A-Z][A-Z0-9_]*$` and begin with one of the allowed prefixes (`TWITTER_`, `TELEGRAM_`, `GITHUB_`, `RSSHUB_`, `SOCIAL_`, `OPENAI_`).
+These environment variables are forwarded as-is to the bundled RSSHub container — they are read by RSSHub itself, not by Prism code. The settings editor accepts new keys that match `^[A-Z][A-Z0-9_]*$` and begin with one of the allowed prefixes (`TWITTER_`, `TELEGRAM_`, `GITHUB_`, `RSSHUB_`, `SOCIAL_`, `OPENAI_`).
 
 | Variable | Used by | Notes |
 |---|---|---|

@@ -1,8 +1,8 @@
-# 参与 sembr 贡献
+# 参与 Prism 贡献
 
 [English version](./CONTRIBUTING.md)
 
-感谢你对 sembr 感兴趣！本文介绍开发环境搭建、代码风格与提交规范，以及 PR 流程。
+感谢你对 Prism 感兴趣！本文介绍开发环境搭建、代码风格与提交规范，以及 PR 流程。
 
 参与本项目即表示你同意遵守 [行为准则](./CODE_OF_CONDUCT.zh-CN.md)。
 
@@ -26,8 +26,8 @@
 ### 克隆与安装
 
 ```bash
-git clone https://github.com/Peakstone-Labs/sembr.git
-cd sembr
+git clone https://github.com/geegl/Prism.git
+cd Prism
 uv sync --extra dev
 ```
 
@@ -46,7 +46,7 @@ uv run pytest tests/ -v
 Docker Compose 用法见 [README.md](./README.md) 的 Quickstart。本地 Python 跑：
 
 ```bash
-uv run uvicorn sembr.app:app --reload
+uv run uvicorn prism.app:app --reload
 ```
 
 ## 代码风格
@@ -83,7 +83,7 @@ CI 拒绝任何新增 `.py` 缺这一行的 PR。新增模块直接加上即可�
 
 CI 还会拒绝引入以下内容的 PR：
 
-- 引用私有的 `sembr-dev-docs` 仓库或 `design.md` 路径
+- 引用私有的 `prism-dev-docs` 仓库或 `design.md` 路径
 - 内部编号 `Dxx` / `Rxx` / `DDxx`（保留了 `noqa: D[0-9]` 例外，给 pydocstyle 规则码合法使用）
 
 不小心碰到，CI 信息会告诉你具体文件。
@@ -140,15 +140,15 @@ feat!: rename DASHBOARD_TOKEN env var to SEMBR_API_TOKEN
 1. **Fork** 本仓库，从 `main` 拉特性分支
 2. **修改代码**，遵循上面的风格规范
 3. **本地跑** `uvx ruff format --check .` 与 `uv run pytest`
-4. **推送**特性分支，对 `Peakstone-Labs/sembr:main` 提 PR
+4. **推送**特性分支，对 `geegl/Prism:main` 提 PR
 5. **填写 PR 模板**，包括 Contributor Acknowledgment 勾选项
-6. **等 review** —— sembr 是单人副业项目，review 可能需要几天，特别是周末和节假日。一周后在 PR 礼貌 ping 一下没问题。
+6. **等 review** —— Prism 是单人副业项目，review 可能需要几天，特别是周末和节假日。一周后在 PR 礼貌 ping 一下没问题。
 
 每个 PR 都会自动跑 CI。严格门禁（格式 / SPDX / 防回流 grep）必须过；建议性检查（lint、完整 pytest）仅作参考。
 
 ## 贡献的 License
 
-sembr 使用 [Apache-2.0](./LICENSE)。提交 PR 即表示你确认：
+Prism 使用 [Apache-2.0](./LICENSE)。提交 PR 即表示你确认：
 
 - 代码由你本人编写（或你有权提交），且
 - 你同意以 Apache-2.0 协议发布你的贡献

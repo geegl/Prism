@@ -2,13 +2,13 @@
 
 ## Supported Versions
 
-Until sembr reaches 1.0, only the latest `main` branch receives security fixes. After 1.0, the current major version line will be supported.
+Until Prism reaches 1.0, only the latest `main` branch receives security fixes. After 1.0, the current major version line will be supported.
 
 ## Reporting a Vulnerability
 
 Please use **GitHub Private Vulnerability Reporting (PVR)** to disclose security issues:
 
-→ <https://github.com/Peakstone-Labs/sembr/security/advisories/new>
+→ <https://github.com/geegl/Prism/security/advisories/new>
 
 PVR is the **only** intake channel for security reports. Please do **not** open public issues, email maintainers directly, or post details on social media before a fix is published.
 
@@ -21,7 +21,7 @@ PVR is the **only** intake channel for security reports. Please do **not** open 
 
 ### Response timeline
 
-sembr is currently maintained by a single person as a side project. Response times are **best-effort** and may slip on weekends, holidays, or outside business hours. The targets below are goals, not contractual SLAs.
+Prism is currently maintained by a single person as a side project. Response times are **best-effort** and may slip on weekends, holidays, or outside business hours. The targets below are goals, not contractual SLAs.
 
 | Stage | Target |
 | --- | --- |
@@ -35,7 +35,7 @@ If you have not heard back within 7 days, a polite ping on the same PVR thread i
 
 In scope:
 
-- The `sembr` codebase under [`Peakstone-Labs/sembr`](https://github.com/Peakstone-Labs/sembr)
+- The Prism codebase under [`geegl/Prism`](https://github.com/geegl/Prism)
 - Container images we publish (once we begin publishing them)
 
 Out of scope:

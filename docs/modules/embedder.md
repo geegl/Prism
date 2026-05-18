@@ -71,7 +71,7 @@ Errors raised from `aembed`:
 | Exception | Meaning | Operator action |
 |---|---|---|
 | `EmbedderTransportError` | non-2xx HTTP, connect/read failure | check API key, network, SiliconFlow status |
-| `EmbedderSchemaError` | response missing `data` / wrong shape | sembr bug or incompatible endpoint |
+| `EmbedderSchemaError` | response missing `data` / wrong shape | Prism bug or incompatible endpoint |
 | `RuntimeError("embedder not loaded")` | called before `load()` succeeded | fix the upstream cause; the probe is gated on `/health` |
 
 API key is stripped from logged response bodies (`safe_body = response.text[:200].replace(self._api_key, "***")`).
@@ -117,7 +117,7 @@ Module constants:
 
 ## Configuration
 
-`pydantic-settings` fields (see `sembr/config.py`):
+`pydantic-settings` fields (see `prism/config.py`):
 
 | Field | Default | Notes |
 |---|---|---|

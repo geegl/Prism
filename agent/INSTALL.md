@@ -1,6 +1,6 @@
-# sembr — Agent-Driven Install Guide
+# Prism — Agent-Driven Install Guide
 
-> **This document is written for an AI agent** (OpenClaw, Hermes or similar) running on the user's machine with shell access. The user has handed you this URL with the intent: "install sembr for me."
+> **This document is written for an AI agent** (OpenClaw, Hermes or similar) running on the user's machine with shell access. The user has handed you this URL with the intent: "install Prism for me."
 >
 > A human can follow this guide too, but the structure — explicit phases, parallel work, "Tell user" / "Ask user" labels — is optimised for autonomous agent execution with minimal back-and-forth.
 
@@ -23,7 +23,7 @@ Execute the phases below in order. Each phase has four parts:
 
 **Consent before privileged action.** Never `sudo` or install system packages without surfacing exactly what you're about to do and getting the user's "ok". The user is in charge; you're the operator.
 
-**What sembr is** (for context — don't relay this unless asked): a self-hosted **intent radar** built on "Reverse RAG". The user writes a natural-language *intent* once; sembr continuously scans RSS / NewsAPI / Twitter, vector-matches new articles to the intent, and emails an LLM-analyzed digest on schedule. Apache-2.0, runs as Docker Compose.
+**What Prism is** (for context — don't relay this unless asked): a self-hosted **intent radar** built on "Reverse RAG". The user writes a natural-language *intent* once; Prism continuously scans RSS / NewsAPI / Twitter, vector-matches new articles to the intent, and emails an LLM-analyzed digest on schedule. Apache-2.0, runs as Docker Compose.
 
 ---
 
@@ -31,7 +31,7 @@ Execute the phases below in order. Each phase has four parts:
 
 **Tell user:**
 
-> "I'll deploy sembr on this machine. Total time is about 15 minutes; about 10 of those are Docker image pulls running in the background, during which I'll have you grab a free API key in parallel. Proceeding."
+> "I'll deploy Prism on this machine. Total time is about 15 minutes; about 10 of those are Docker image pulls running in the background, during which I'll have you grab a free API key in parallel. Proceeding."
 
 No question to ask — just set expectations.
 
@@ -47,7 +47,7 @@ uname -s    # Linux | Darwin | Windows_NT (under WSL)
 uname -m    # x86_64 | arm64 | aarch64
 
 # Free disk under the install target. Defaults to $HOME — if the user picks a
-# different SEMBR_DIR in Phase 3 (e.g. /srv/sembr, /data/...), re-check df
+# different SEMBR_DIR in Phase 3 (e.g. /srv/Prism, /data/...), re-check df
 # against that filesystem before kicking off the parallel pull/build.
 df -h ~ | tail -1
 
@@ -81,7 +81,7 @@ code=$(curl -s -o /dev/null -m 5 -w "%{http_code}" https://api.siliconflow.cn/v1
 
 ## Phase 2 — Dependency check
 
-sembr needs Docker (with Compose v2 plugin) and Git. Nothing else.
+Prism needs Docker (with Compose v2 plugin) and Git. Nothing else.
 
 **Agent:**
 
@@ -96,7 +96,7 @@ docker info >/dev/null 2>&1 && echo "daemon: ok" || echo "daemon: not running"
 
 **On failure — Docker missing:**
 
-> ⚠️ **Critical: do NOT install the legacy `docker-compose` (v1) package.** It is unmaintained, conflicts with the v2 plugin syntax sembr's `docker-compose.yml` expects, and is no longer in Ubuntu 24.04+. sembr requires **Docker Compose v2** (`docker compose`, two words, plugin form). On Ubuntu / Debian this **only** comes from Docker's official apt repo — the distro's `docker.io` package does **not** bundle the compose plugin, and `apt install docker-compose-plugin` against the default sources will fail with "Unable to locate package". You must add `download.docker.com` first.
+> ⚠️ **Critical: do NOT install the legacy `docker-compose` (v1) package.** It is unmaintained, conflicts with the v2 plugin syntax Prism's `docker-compose.yml` expects, and is no longer in Ubuntu 24.04+. Prism requires **Docker Compose v2** (`docker compose`, two words, plugin form). On Ubuntu / Debian this **only** comes from Docker's official apt repo — the distro's `docker.io` package does **not** bundle the compose plugin, and `apt install docker-compose-plugin` against the default sources will fail with "Unable to locate package". You must add `download.docker.com` first.
 
 | OS | Recommended install path |
 | --- | --- |
@@ -145,7 +145,7 @@ sudo usermod -aG docker $USER
 
 > "Docker is not installed. I'd like to run the official Docker apt-repo setup + install `docker-ce` and `docker-compose-plugin` (the v2 plugin form `docker compose`, NOT the deprecated v1 `docker-compose` binary). Exact commands shown above. Proceed? (yes / no / I'll install it myself)"
 
-If "no" or "I'll install it myself" — pause and tell the user how to install Docker themselves; wait for them to confirm it's running. **If they ask why not just `apt install docker.io docker-compose`**: docker.io lags upstream and `docker-compose` is v1 (Python, EOL'd 2023, syntax-incompatible with v2). sembr's compose file uses v2-only features.
+If "no" or "I'll install it myself" — pause and tell the user how to install Docker themselves; wait for them to confirm it's running. **If they ask why not just `apt install docker.io docker-compose`**: docker.io lags upstream and `docker-compose` is v1 (Python, EOL'd 2023, syntax-incompatible with v2). Prism's compose file uses v2-only features.
 
 **If you (the agent) already installed legacy `docker-compose` by mistake**, undo it before continuing:
 
@@ -196,17 +196,17 @@ echo "compose CLI: ${DC}"
 
 ### Ask user — where to install
 
-**Ask user:** "Where should I install sembr? The default is `~/sembr`. Press enter / say 'default' to use it, or give me a different absolute path (e.g. `/srv/sembr`, `~/projects/sembr`, `/data/apps/sembr`). The directory will hold the source tree, `.env`, and — most importantly — `data/` with the SQLite DB and Qdrant vectors, so pick a disk with room to grow."
+**Ask user:** "Where should I install Prism? The default is `~/Prism`. Press enter / say 'default' to use it, or give me a different absolute path (e.g. `/srv/Prism`, `~/projects/Prism`, `/data/apps/Prism`). The directory will hold the source tree, `.env`, and — most importantly — `data/` with the SQLite DB and Qdrant vectors, so pick a disk with room to grow."
 
-Capture the answer into a shell variable that **persists for the rest of this guide**. Every subsequent shell command in Phases 3–6 that mentions `~/sembr` should be substituted with this path. Expand `~` yourself before storing (don't pass a literal `~` into commands that may run under contexts where it isn't expanded):
+Capture the answer into a shell variable that **persists for the rest of this guide**. Every subsequent shell command in Phases 3–6 that mentions `~/Prism` should be substituted with this path. Expand `~` yourself before storing (don't pass a literal `~` into commands that may run under contexts where it isn't expanded):
 
 ```bash
 # Replace the right-hand side with the user's answer.
 # Examples:
-#   SEMBR_DIR="${HOME}/sembr"         # default
-#   SEMBR_DIR="/srv/sembr"            # explicit absolute path
-#   SEMBR_DIR="${HOME}/projects/sembr"
-SEMBR_DIR="${HOME}/sembr"
+#   SEMBR_DIR="${HOME}/Prism"         # default
+#   SEMBR_DIR="/srv/Prism"            # explicit absolute path
+#   SEMBR_DIR="${HOME}/projects/Prism"
+SEMBR_DIR="${HOME}/Prism"
 
 # Sanity: must be absolute and the parent must exist and be writable.
 case "${SEMBR_DIR}" in
@@ -232,7 +232,7 @@ If exists → **Ask user**: "`${SEMBR_DIR}` already exists. Use it as-is (assume
 If new:
 
 ```bash
-git clone https://github.com/Peakstone-Labs/sembr.git "${SEMBR_DIR}"
+git clone https://github.com/geegl/Prism.git "${SEMBR_DIR}"
 cd "${SEMBR_DIR}"
 cp .env.example .env
 ```
@@ -246,20 +246,20 @@ The slow steps below take 5–10 minutes combined. Run them **in the background*
 ```bash
 cd "${SEMBR_DIR}"
 # Pull the two pre-built images
-docker compose pull qdrant rsshub > /tmp/sembr-pull.log 2>&1 &
-echo $! > /tmp/sembr-pull.pid
+docker compose pull qdrant rsshub > /tmp/Prism-pull.log 2>&1 &
+echo $! > /tmp/Prism-pull.pid
 # Build the API image (Python base + Docker CLI apt + pip wheels via uv sync)
-docker compose build api > /tmp/sembr-build.log 2>&1 &
-echo $! > /tmp/sembr-build.pid
+docker compose build api > /tmp/Prism-build.log 2>&1 &
+echo $! > /tmp/Prism-build.pid
 ```
 
-The PIDs go to `/tmp/sembr-*.pid` so Phase 5 can `wait` on them even if you've opened a fresh shell between phases (a daemon restart in Phase 2, a reconnect, etc.). Remember `$SEMBR_DIR` — re-export it after any shell restart.
+The PIDs go to `/tmp/Prism-*.pid` so Phase 5 can `wait` on them even if you've opened a fresh shell between phases (a daemon restart in Phase 2, a reconnect, etc.). Remember `$SEMBR_DIR` — re-export it after any shell restart.
 
 ### Tell user — parallel work begins now
 
 **Tell user:**
 
-> "Docker is pulling Qdrant + RSSHub (~500 MB) and building the sembr API image (~5 min) in the background.
+> "Docker is pulling Qdrant + RSSHub (~500 MB) and building the Prism API image (~5 min) in the background.
 >
 > **While that runs, please grab API keys.** Only the first one is required; the rest are optional and you can skip them.
 >
@@ -269,7 +269,7 @@ The PIDs go to `/tmp/sembr-*.pid` so Phase 5 can `wait` on them even if you've o
 > 2. **NewsAPI.ai** (optional) — unlocks 30 pre-configured English news sources (Reuters, BBC, NYT, WSJ, FT, Economist, ...). Free token covers ~30 days of normal polling.
 >    https://newsapi.ai → sign up → copy your API key.
 >
-> 3. **SMTP creds** (optional) — sembr's default delivery channel is email. If you want email digests, have ready: SMTP host (e.g. `smtp.gmail.com`), port (typically 587), username, app-password (NOT your account password — Gmail needs an app-password from Google Account → Security → App passwords), and the `From:` address. If you skip this, sembr still runs but won't email anyone — you can run intents manually via the API.
+> 3. **SMTP creds** (optional) — Prism's default delivery channel is email. If you want email digests, have ready: SMTP host (e.g. `smtp.gmail.com`), port (typically 587), username, app-password (NOT your account password — Gmail needs an app-password from Google Account → Security → App passwords), and the `From:` address. If you skip this, Prism still runs but won't email anyone — you can run intents manually via the API.
 >
 > 4. **Twitter `auth_token`** (optional) — only needed if you want the pre-seeded Elon Musk Twitter feed (or your own Twitter feeds) to work. To get it: log in to x.com → DevTools (F12) → Application → Cookies → `https://x.com` → copy the value of `auth_token` (40-char hex).
 >
@@ -283,7 +283,7 @@ Wait until the user replies with a key (`sk-...` shape) or "skip".
 
 ### Validate the key before writing it to disk
 
-A working SiliconFlow account is **not** enough — sembr needs **two specific models** enabled on it:
+A working SiliconFlow account is **not** enough — Prism needs **two specific models** enabled on it:
 - `BAAI/bge-m3` (embedder, 1024-dim) — usually free tier
 - `deepseek-ai/DeepSeek-V4-Flash` (LLM) — usually free tier, but can be regionally gated
 
@@ -306,7 +306,7 @@ echo "→ probing BAAI/bge-m3 …"
 EMBED_RESP=$(curl -s -m 15 -H "Authorization: Bearer ${KEY}" \
   -H "Content-Type: application/json" \
   -X POST https://api.siliconflow.cn/v1/embeddings \
-  -d '{"model":"BAAI/bge-m3","input":"sembr install probe"}')
+  -d '{"model":"BAAI/bge-m3","input":"Prism install probe"}')
 echo "${EMBED_RESP}" | head -c 200; echo
 echo "${EMBED_RESP}" | grep -q '"embedding"' && echo "  ✓ embedder OK" \
   || echo "  ✗ embedder FAILED — see response above"
@@ -335,7 +335,7 @@ echo "${LLM_RESP}" | grep -q '"choices"' && echo "  ✓ LLM OK" \
 | (1) timeout / 000 | Network blocks SiliconFlow | Suggest VPN / proxy / swap to a different OpenAI-compatible provider (see "skip" branch below). |
 | (2) `model_not_found` / 404 / 403 | `BAAI/bge-m3` not enabled on the account | Tell user to enable it in the SiliconFlow console (Models → search "bge-m3" → Enable). Free tier — no payment needed. Retry after enabling. |
 | (3) `model_not_found` / 404 / 403 | `deepseek-ai/DeepSeek-V4-Flash` not enabled | Same fix on the console. If the model has been retired or renamed by SiliconFlow, ask the user which LLM they want to use instead and adjust `LLM_MODEL` in Phase 4. |
-| (2) or (3) returns `"insufficient_quota"` / `"rate_limit"` | Account out of credit or rate-limited | Tell user; suggest topping up or waiting. sembr won't function until at least the embedder works (the LLM is only invoked at digest time, so step 3 failures are non-blocking for *boot* but will silently break digests). |
+| (2) or (3) returns `"insufficient_quota"` / `"rate_limit"` | Account out of credit or rate-limited | Tell user; suggest topping up or waiting. Prism won't function until at least the embedder works (the LLM is only invoked at digest time, so step 3 failures are non-blocking for *boot* but will silently break digests). |
 
 If user said **"skip"** — they intend to use a non-SiliconFlow endpoint. Ask for:
 - OpenAI-compatible **base URL** (e.g. `https://api.deepseek.com/v1`, `http://localhost:11434/v1` for Ollama, etc.)
@@ -404,26 +404,26 @@ sed -i.bak "s|^DASHBOARD_TOKEN=.*|DASHBOARD_TOKEN=${TOKEN}|" .env && rm -f .env.
 
 > "Generated `DASHBOARD_TOKEN=<value>` — write this down. You'll need it to log in to the dashboard. The token is also stored in `.env` on this machine."
 
-### Access mode — who should be able to reach this sembr
+### Access mode — who should be able to reach this Prism
 
 This decision must be made **before** Phase 5 starts the stack, because it controls the docker-compose port binding (`SEMBR_BIND_ADDR`). The shipped default is `0.0.0.0` — i.e. **anyone on the same LAN as this machine can already hit `http://<this-host-ip>:8000` once the stack is up**. Most home / LAN installs are fine with that; some setups want it locked down. Surface the choice explicitly.
 
 **Tell user:**
 
-> "Before I bring sembr up, choose how it should be reachable:
+> "Before I bring Prism up, choose how it should be reachable:
 >
 > | Option | Who can reach the dashboard | Pick this when |
 > | --- | --- | --- |
-> | **A. localhost-only** | Only programs running on this host | You're the only user, or you'll SSH-tunnel in, or sembr lives on a server with no UI users |
+> | **A. localhost-only** | Only programs running on this host | You're the only user, or you'll SSH-tunnel in, or Prism lives on a server with no UI users |
 > | **B. LAN** (the current default) | You + anyone on your Wi-Fi / office LAN | Home server, lab box, workstation on a network you trust |
 > | **C. Public internet** | Anyone, via your domain through a reverse proxy with TLS | You're on a VPS / cloud VM with a public IP and a domain |
 >
 > ⚠️ **Heads-up for option C:** Cloudflare Tunnel (and trycloudflare) terminate idle SSE connections after ~100 s. The dashboard **Logs** tab streams live logs via SSE, so it will silently stop updating through Cloudflare. Caddy and nginx do not have this limit — pick those if real-time logs matter to you. Everything else (intent/feed CRUD, fire, settings) works fine on all options."
 >
-> Separately — once I'm done installing, do you want to keep driving sembr through me (or another AI agent like Cursor, a custom script), or only through the web dashboard?"
+> Separately — once I'm done installing, do you want to keep driving Prism through me (or another AI agent like Cursor, a custom script), or only through the web dashboard?"
 
 **Ask user (single-select on binding):** "Pick A / B / C. Default A if unsure — you can always reopen later."
-**Ask user (yes/no on agent):** "And after install, will you want agent-driven access — i.e. keep working with me (or another agent) on sembr, or just use the web dashboard?"
+**Ask user (yes/no on agent):** "And after install, will you want agent-driven access — i.e. keep working with me (or another agent) on Prism, or just use the web dashboard?"
 
 #### Apply the binding choice
 
@@ -487,7 +487,7 @@ fi
 
 **Tell user:**
 
-> "Locked sembr to loopback and minted a 64-char `DASHBOARD_TOKEN`. The dashboard is NOT yet reachable on the internet — that's intentional. The next stretch (DNS, reverse proxy + TLS, compose-level port lockdown, firewall) needs your input on the domain and cloud provider, so I'm not going to guess. I'll switch to **`PUBLIC_INSTALL.md`** to walk through it; when those steps are done we come back here and finish Phase 5 → 6 normally."
+> "Locked Prism to loopback and minted a 64-char `DASHBOARD_TOKEN`. The dashboard is NOT yet reachable on the internet — that's intentional. The next stretch (DNS, reverse proxy + TLS, compose-level port lockdown, firewall) needs your input on the domain and cloud provider, so I'm not going to guess. I'll switch to **`PUBLIC_INSTALL.md`** to walk through it; when those steps are done we come back here and finish Phase 5 → 6 normally."
 
 Now **branch into `PUBLIC_INSTALL.md` (Steps 1–5)** and complete it. When you return, `${SEMBR_DIR}/.env` is still set up for loopback + token, but the host now also has DNS pointing here, a reverse proxy listening on 443 (or a Cloudflare Tunnel), compose patched to bind the side services on loopback, ufw allowing only 22 / 80 / 443, and a recorded decision on the `docker.sock` mount. After `PUBLIC_INSTALL.md` returns, continue with Phase 5 below — Phase 5 includes a branch-C-specific external verification block.
 
@@ -511,23 +511,23 @@ fi
 
 **Agent — install the skill bundle for yourself (if your platform supports it):**
 
-The repo ships a skill bundle at `${SEMBR_DIR}/agent/sembr/` — `SKILL.md` plus `references/{endpoints,schemas,recipes,errors}.md` — that teaches an AI agent to drive sembr's HTTP API.
+The repo ships a skill bundle at `${SEMBR_DIR}/agent/sembr/` — `SKILL.md` plus `references/{endpoints,schemas,recipes,errors}.md` — that teaches an AI agent to drive Prism's HTTP API.
 
 **Only one platform-specific path is verified to actually load skills from a known directory:**
 
-- **Claude Code** → `~/.claude/skills/sembr/`
+- **Claude Code** → `~/.claude/skills/prism/`
 
 If you are Claude Code:
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r "${SEMBR_DIR}/agent/sembr" ~/.claude/skills/sembr
-echo "installed to ~/.claude/skills/sembr/"
+cp -r "${SEMBR_DIR}/agent/sembr" ~/.claude/skills/prism
+echo "installed to ~/.claude/skills/prism/"
 ```
 
 **If you are any other platform** (Cursor, OpenClaw, Hermes, a custom agent, or anything else): don't guess at a path. Different agents load context differently — some have skills folders, some don't, the conventions vary. Tell the user instead:
 
-> "The sembr agent skill bundle is at `${SEMBR_DIR}/agent/sembr/` (`SKILL.md` plus `references/`). I'm not certain where your agent platform loads skill bundles from, so I won't copy blindly. Either (a) consult your platform's docs and copy the folder there yourself, or (b) hand `${SEMBR_DIR}/agent/sembr/SKILL.md` directly to whichever agent will operate sembr."
+> "The Prism agent skill bundle is at `${SEMBR_DIR}/agent/sembr/` (`SKILL.md` plus `references/`). I'm not certain where your agent platform loads skill bundles from, so I won't copy blindly. Either (a) consult your platform's docs and copy the folder there yourself, or (b) hand `${SEMBR_DIR}/agent/sembr/SKILL.md` directly to whichever agent will operate Prism."
 
 If user said **no** to agent-driven access, skip both — they can find the bundle at `${SEMBR_DIR}/agent/sembr/` whenever they want.
 
@@ -546,8 +546,8 @@ If 'no' — proceed to Phase 5.
 ```bash
 # Wait for pull + build (started in Phase 3). If either failed, surface the log.
 # PIDs were persisted to /tmp by Phase 3 so this works across shell reconnects.
-wait $(cat /tmp/sembr-pull.pid)  || ( echo "pull failed:" && tail -30 /tmp/sembr-pull.log && exit 1 )
-wait $(cat /tmp/sembr-build.pid) || ( echo "build failed:" && tail -30 /tmp/sembr-build.log && exit 1 )
+wait $(cat /tmp/Prism-pull.pid)  || ( echo "pull failed:" && tail -30 /tmp/Prism-pull.log && exit 1 )
+wait $(cat /tmp/Prism-build.pid) || ( echo "build failed:" && tail -30 /tmp/Prism-build.log && exit 1 )
 ```
 
 **On failure during pull/build:** read the tail of the log, surface the salient error to the user, and ask whether to retry or abort. Common: transient network → retry usually works; `apt-get` mirror down inside Dockerfile → retry in 5 min.
@@ -602,24 +602,24 @@ The tunnel process must survive the agent's SSH session ending — a bare `&` di
 ```bash
 # Start the tunnel detached from this shell so it survives SSH disconnect.
 nohup cloudflared tunnel --url "http://127.0.0.1:${PORT}" \
-  > /tmp/sembr-cf-tunnel.log 2>&1 &
+  > /tmp/Prism-cf-tunnel.log 2>&1 &
 CLOUDFLARED_PID=$!
 disown
-echo "${CLOUDFLARED_PID}" > /tmp/sembr-cf-tunnel.pid
+echo "${CLOUDFLARED_PID}" > /tmp/Prism-cf-tunnel.pid
 
 # cloudflared takes a few seconds (DNS, connect) before it prints the URL.
 # Poll the log for up to 30 s. -oE is portable (busybox / Alpine); avoid -oP.
 TUNNEL_URL=""
 for i in $(seq 1 30); do
   TUNNEL_URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' \
-    /tmp/sembr-cf-tunnel.log | head -1)
+    /tmp/Prism-cf-tunnel.log | head -1)
   [ -n "${TUNNEL_URL}" ] && break
   sleep 1
 done
 
 if [ -z "${TUNNEL_URL}" ]; then
   echo "ERROR: tunnel URL did not appear within 30 s. Log tail:" >&2
-  tail -30 /tmp/sembr-cf-tunnel.log >&2
+  tail -30 /tmp/Prism-cf-tunnel.log >&2
   exit 1
 fi
 echo "tunnel URL: ${TUNNEL_URL}"
@@ -632,11 +632,11 @@ curl -fsS -m 10 "${TUNNEL_URL}/health" && echo " ✓ tunnel working"
 
 **Tell user:**
 
-> "sembr is reachable at **${TUNNEL_URL}**. The tunnel process (pid `${CLOUDFLARED_PID}`, logged to `/tmp/sembr-cf-tunnel.log`) is detached from my session, so it survives me disconnecting — but it does **not** restart on reboot. If the VM reboots, the URL changes. To make it permanent, re-run with a registered domain and pick option C (Cloudflare Tunnel proper) or B (Caddy / nginx)."
+> "Prism is reachable at **${TUNNEL_URL}**. The tunnel process (pid `${CLOUDFLARED_PID}`, logged to `/tmp/Prism-cf-tunnel.log`) is detached from my session, so it survives me disconnecting — but it does **not** restart on reboot. If the VM reboots, the URL changes. To make it permanent, re-run with a registered domain and pick option C (Cloudflare Tunnel proper) or B (Caddy / nginx)."
 
 If the user picked a **real domain** (Caddy / nginx / Cloudflare Tunnel proper), run the full verification below.
 
-The reverse proxy and ufw were set up in `PUBLIC_INSTALL.md` before the stack came up. Now that sembr is running on loopback, confirm that **(1)** the proxy forwards `${DOMAIN}` traffic to it, **(2)** the gated paths actually 401 without a token, and **(3)** the non-public ports stay unreachable.
+The reverse proxy and ufw were set up in `PUBLIC_INSTALL.md` before the stack came up. Now that Prism is running on loopback, confirm that **(1)** the proxy forwards `${DOMAIN}` traffic to it, **(2)** the gated paths actually 401 without a token, and **(3)** the non-public ports stay unreachable.
 
 ```bash
 DOMAIN="${DOMAIN:-<from PUBLIC_INSTALL.md Step 1.2>}"
@@ -671,7 +671,7 @@ done
 - **trycloudflare**: `/health` through the tunnel URL → 200.
 - **Domain-based**: `/health` → 200, `/intents` without / wrong token → 401, `/intents` with correct token → 200, all four non-public ports (8000 / 6333 / 6334 / 1200) → closed.
 
-**On failure — any of the must-be-closed ports answered:** sembr is exposed beyond the reverse proxy. Most likely causes: `PUBLIC_INSTALL.md` Step 2's sed didn't match (custom compose indent), or `SEMBR_BIND_ADDR` isn't `127.0.0.1`. Inspect `docker-compose.yml` and `.env`, fix, then `docker compose up -d --force-recreate api qdrant rsshub` and re-probe.
+**On failure — any of the must-be-closed ports answered:** Prism is exposed beyond the reverse proxy. Most likely causes: `PUBLIC_INSTALL.md` Step 2's sed didn't match (custom compose indent), or `SEMBR_BIND_ADDR` isn't `127.0.0.1`. Inspect `docker-compose.yml` and `.env`, fix, then `docker compose up -d --force-recreate api qdrant rsshub` and re-probe.
 
 (If `nmap` is installed on the user's laptop, an off-VM `nmap -p 80,443,8000,6333,6334,1200,22 ${DOMAIN}` from a different network is the gold-standard check — curl from the same VM goes out and comes back, which is close to but not identical to a stranger's request.)
 
@@ -681,7 +681,7 @@ done
 
 This is the "did it actually work" moment. Encourage the user to do it, but don't insist.
 
-**Ask user:** "Want to create your first intent now? Give me a one-sentence brief — what do you want sembr to monitor? Examples: 'Fed policy impact on emerging-market currencies', '中国半导体产业政策动态', 'OpenAI / Anthropic / DeepMind product releases'. Say 'skip' to do it later via the dashboard."
+**Ask user:** "Want to create your first intent now? Give me a one-sentence brief — what do you want Prism to monitor? Examples: 'Fed policy impact on emerging-market currencies', '中国半导体产业政策动态', 'OpenAI / Anthropic / DeepMind product releases'. Say 'skip' to do it later via the dashboard."
 
 If user gives a brief:
 
@@ -744,7 +744,7 @@ echo "LAN_IP=${LAN_IP:-<none detected>}"
 
 Then **tell user** — relay only the bullets that match their Phase 4 access-mode choice. Drop the others; don't recite options that don't apply.
 
-> "sembr is running.
+> "Prism is running.
 >
 > **How to reach it:**
 
@@ -757,7 +757,7 @@ Then **tell user** — relay only the bullets that match their Phase 4 access-mo
 > > - From this machine: http://localhost:${PORT}/dashboard
 > > - From any device on your LAN: **http://${LAN_IP}:${PORT}/dashboard** ← share this with the other devices on your Wi-Fi
 > > - {if DASHBOARD_TOKEN set: 'Log in with the token I generated earlier — required for both URLs.'}
-> > - {if DASHBOARD_TOKEN empty: '⚠️ No token set — anyone on the same Wi-Fi (including guests / IoT devices) can drive your sembr. Strongly consider setting `DASHBOARD_TOKEN` in .env and `docker compose restart api`.'}
+> > - {if DASHBOARD_TOKEN empty: '⚠️ No token set — anyone on the same Wi-Fi (including guests / IoT devices) can drive your Prism. Strongly consider setting `DASHBOARD_TOKEN` in .env and `docker compose restart api`.'}
 
 **Branch C (public, after they finish the manual reverse-proxy work):**
 > > - From this machine for testing: http://localhost:${PORT}/dashboard (loopback-only binding — won't work from elsewhere yet)
@@ -771,7 +771,7 @@ Then **tell user** — relay only the bullets that match their Phase 4 access-mo
 > - Stop / start: `docker compose down` / `docker compose up -d` from `${SEMBR_DIR}`
 > - **Drive from an AI agent**: see `${SEMBR_DIR}/agent/sembr/` — Agent Skills bundle with curl + Python recipes for every endpoint
 >
-> 53 pre-loaded sources are already pulling in the background. Your first digest fires at the scheduled time. Add more intents from the dashboard or via `POST /intents`. Documentation: https://peakstone-labs.github.io/sembr"
+> 53 pre-loaded sources are already pulling in the background. Your first digest fires at the scheduled time. Add more intents from the dashboard or via `POST /intents`. Documentation: https://geegl.github.io/Prism"
 
 ---
 
@@ -836,4 +836,4 @@ For your scanning convenience. Full descriptions are in `.env.example`.
 
 ## Versioning
 
-This guide tracks sembr `main`. For a specific version, prefix the URL with the tag: `https://github.com/Peakstone-Labs/sembr/blob/v1.0.0/agent/INSTALL.md`.
+This guide tracks Prism `main`. For a specific version, prefix the URL with the tag: `https://github.com/geegl/Prism/blob/v1.0.0/agent/INSTALL.md`.

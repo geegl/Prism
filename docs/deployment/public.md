@@ -1,12 +1,12 @@
-# Deploying sembr on a Public-Facing Server
+# Deploying Prism on a Public-Facing Server
 
-This guide is for users who want to run sembr on a cloud VM (DigitalOcean / Hetzner / Vultr / EC2 / …) and reach the dashboard from anywhere on the internet.
+This guide is for users who want to run Prism on a cloud VM (DigitalOcean / Hetzner / Vultr / EC2 / …) and reach the dashboard from anywhere on the internet.
 
 !!! tip "Prefer an AI agent walk through this?"
-    [`agent/PUBLIC_INSTALL.md`](https://github.com/Peakstone-Labs/sembr/blob/main/agent/PUBLIC_INSTALL.md) in the repo is an interactive, step-by-step version of the page below for an LLM agent with shell access on the VM. Hand the URL to your agent. The rest of this page is the manual walk-through.
+    [`agent/PUBLIC_INSTALL.md`](https://github.com/geegl/Prism/blob/main/agent/PUBLIC_INSTALL.md) in the repo is an interactive, step-by-step version of the page below for an LLM agent with shell access on the VM. Hand the URL to your agent. The rest of this page is the manual walk-through.
 
 !!! danger "Default config is **not** public-internet safe"
-    Out of the box, sembr binds to `0.0.0.0:8000` in plaintext with `DASHBOARD_TOKEN` empty. If you `docker compose up` on a VM with a public IP and open port 8000 in the firewall, **the dashboard is open to the world with no authentication** — and so are Qdrant's 6333/6334 and RSSHub's 1200, which are *also* published on `0.0.0.0` regardless of `SEMBR_BIND_ADDR`. This default is chosen to keep LAN / home-server setups frictionless; the steps below walk you through the changes you must make before exposing sembr publicly.
+    Out of the box, Prism binds to `0.0.0.0:8000` in plaintext with `DASHBOARD_TOKEN` empty. If you `docker compose up` on a VM with a public IP and open port 8000 in the firewall, **the dashboard is open to the world with no authentication** — and so are Qdrant's 6333/6334 and RSSHub's 1200, which are *also* published on `0.0.0.0` regardless of `SEMBR_BIND_ADDR`. This default is chosen to keep LAN / home-server setups frictionless; the steps below walk you through the changes you must make before exposing Prism publicly.
 
 The recommended path is still a private network (Tailscale / WireGuard / VPN) — see [Getting Started](../getting-started.md). Use this guide only if you actually need a public endpoint.
 
@@ -17,10 +17,10 @@ The recommended path is still a private network (Tailscale / WireGuard / VPN) �
 1. Set a strong **`DASHBOARD_TOKEN`** in `.env`.
 2. Bind the **API** to loopback (set `SEMBR_BIND_ADDR=127.0.0.1` in `.env`, **or** patch `docker-compose.yml`).
 3. **Also bind qdrant (6333/6334) and rsshub (1200) to loopback** in `docker-compose.yml` — these don't honour `SEMBR_BIND_ADDR` and you cannot rely on ufw to close them (Docker bypasses ufw INPUT for published ports).
-4. Put sembr behind a **reverse proxy with TLS** (Caddy is the easiest), **or** use a **Cloudflare Tunnel** for no inbound port at all.
+4. Put Prism behind a **reverse proxy with TLS** (Caddy is the easiest), **or** use a **Cloudflare Tunnel** for no inbound port at all.
 5. **Firewall**: allow 443 (skip if Cloudflare Tunnel), allow 22 for SSH, deny everything else.
 6. **Verify** with `curl` and `nmap` from outside the VM, probing 8000 / 6333 / 6334 / 1200 are all closed.
-7. **VM hygiene** (SSH hardening, fail2ban, backups, unattended-upgrades) — not sembr-specific, but you're now running a public VM. Sections 6, 8 and 9 below cover them.
+7. **VM hygiene** (SSH hardening, fail2ban, backups, unattended-upgrades) — not Prism-specific, but you're now running a public VM. Sections 6, 8 and 9 below cover them.
 
 The rest of this page walks through each step.
 
@@ -47,9 +47,9 @@ DASHBOARD_TOKEN=<paste the 64-character hex string here>
 ```
 
 !!! warning "Empty token = open dashboard"
-    If `DASHBOARD_TOKEN` is empty, the auth middleware is bypassed entirely (so local-dev still works without configuration). sembr will log an `ERROR` at startup if it detects an empty token, but **it will still start** — do not ignore that line.
+    If `DASHBOARD_TOKEN` is empty, the auth middleware is bypassed entirely (so local-dev still works without configuration). Prism will log an `ERROR` at startup if it detects an empty token, but **it will still start** — do not ignore that line.
 
-## 3. Bind sembr to loopback only
+## 3. Bind Prism to loopback only
 
 The shipped `docker-compose.yml` publishes the API on `0.0.0.0:8000` so home / LAN setups work out of the box. For a public-internet host you want the opposite: the API reachable only from the local machine, and the only inbound path the reverse proxy you'll set up in the next step.
 
@@ -131,7 +131,7 @@ your.domain.com {
         header_up X-Forwarded-For {remote_host}
     }
 
-    # Reasonable defaults — sembr will set its own response headers
+    # Reasonable defaults — Prism will set its own response headers
     # once the SecureHeaders middleware lands; until then these help.
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -154,7 +154,7 @@ Caddy fetches a Let's Encrypt cert on first request and renews automatically.
 
 ### Option B: nginx + certbot
 
-If you prefer nginx, here's a minimal config (`/etc/nginx/sites-available/sembr`):
+If you prefer nginx, here's a minimal config (`/etc/nginx/sites-available/Prism`):
 
 ```nginx
 server {
@@ -197,7 +197,7 @@ Then enable the site, drop the default site to avoid a "duplicate listen 80" con
 
 ```bash
 sudo rm -f /etc/nginx/sites-enabled/default
-sudo ln -s /etc/nginx/sites-available/sembr /etc/nginx/sites-enabled/sembr
+sudo ln -s /etc/nginx/sites-available/Prism /etc/nginx/sites-enabled/Prism
 sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d your.domain.com
 ```
@@ -211,14 +211,14 @@ The strongest option if you don't want any inbound port open on the VM. Install 
 
 ### Option D: trycloudflare (ephemeral, zero registration)
 
-If you just want sembr reachable on the public internet **right now**, without registering a domain or signing into anything, the simplest path is Cloudflare's anonymous quick tunnel:
+If you just want Prism reachable on the public internet **right now**, without registering a domain or signing into anything, the simplest path is Cloudflare's anonymous quick tunnel:
 
 ```bash
-# After Steps 1–3 (token + loopback bind) are done and sembr is up locally:
+# After Steps 1–3 (token + loopback bind) are done and Prism is up locally:
 cloudflared tunnel --url http://127.0.0.1:8000
 ```
 
-You'll get a URL like `https://xyz-abc.trycloudflare.com` printed to stdout that proxies to your sembr. **It's ephemeral** — restart the tunnel process and the URL changes. Use `nohup cloudflared tunnel --url ... & disown` if you want it to survive your SSH session ending; for survival across reboots, graduate to Option C (proper tunnel) or A/B with a registered domain. Same SSE limit applies as Option C.
+You'll get a URL like `https://xyz-abc.trycloudflare.com` printed to stdout that proxies to your Prism. **It's ephemeral** — restart the tunnel process and the URL changes. Use `nohup cloudflared tunnel --url ... & disown` if you want it to survive your SSH session ending; for survival across reboots, graduate to Option C (proper tunnel) or A/B with a registered domain. Same SSE limit applies as Option C.
 
 ## 5. Firewall
 
@@ -255,8 +255,8 @@ The tunnel is an outbound connection from the VM to Cloudflare; no inbound port 
 
 ## 6. SSH hardening
 
-!!! note "Generic public-VM hygiene, not sembr-specific"
-    The items in this section harden the VM you're running sembr on. They're not part of sembr itself and apply identically whatever you're hosting. If your VM is already SSH-hardened (key-only auth, no root login, fail2ban configured), skip to section 7. We include them here because the most common way a sembr deployment falls is through the host's management plane, not through sembr's HTTP surface.
+!!! note "Generic public-VM hygiene, not Prism-specific"
+    The items in this section harden the VM you're running Prism on. They're not part of Prism itself and apply identically whatever you're hosting. If your VM is already SSH-hardened (key-only auth, no root login, fail2ban configured), skip to section 7. We include them here because the most common way a Prism deployment falls is through the host's management plane, not through Prism's HTTP surface.
 
 Edit `/etc/ssh/sshd_config`:
 
@@ -331,13 +331,13 @@ If `nmap` shows any of 8000 / 6333 / 6334 / 1200 as `open`, you skipped step 3 (
 Minimal nightly backup with `rsync` to an off-site box:
 
 ```bash
-# /etc/cron.daily/sembr-backup
+# /etc/cron.daily/Prism-backup
 #!/bin/bash
 set -e
-DEST=user@backup.host:/srv/backups/sembr/$(hostname)/$(date +%F)
+DEST=user@backup.host:/srv/backups/Prism/$(hostname)/$(date +%F)
 rsync -az --delete \
     --exclude='.git' --exclude='__pycache__' \
-    /opt/sembr/data /opt/sembr/.env /opt/sembr/prompts \
+    /opt/Prism/data /opt/Prism/.env /opt/Prism/prompts \
     "$DEST"
 ```
 
@@ -349,23 +349,23 @@ Lightweight options that work with the existing `/health` endpoint:
 
 - **[UptimeRobot](https://uptimerobot.com)** — free tier polls `/health` every 5 minutes, emails / pings on failure
 - **[Uptime Kuma](https://uptime.kuma.pet)** — self-hosted, fancier dashboards
-- **[ntfy](https://ntfy.sh) + cron** — quick-and-dirty: `curl -fs https://your.domain.com/health || curl -d "sembr down" ntfy.sh/your-topic`
+- **[ntfy](https://ntfy.sh) + cron** — quick-and-dirty: `curl -fs https://your.domain.com/health || curl -d "Prism down" ntfy.sh/your-topic`
 
 Check the **SiliconFlow billing dashboard** weekly. Until rate-limit middleware lands (see Known Limits below), a leaked token can rack up embedder costs quickly.
 
 ## 10. Known limits (as of v1.0)
 
-These are areas where sembr does **not yet** provide built-in defense. Each will be tracked in a future release; until then, the reverse proxy is the place to enforce them.
+These are areas where Prism does **not yet** provide built-in defense. Each will be tracked in a future release; until then, the reverse proxy is the place to enforce them.
 
 | Gap | Mitigation today |
 | --- | --- |
 | **No per-IP rate limit middleware** — `DASHBOARD_TOKEN` can be brute-forced, and authenticated abusers can run up your embedder bill | Use Caddy's `rate_limit` plugin or nginx `limit_req_zone` against `/api/intents` and `/api/external/*`. Cap at e.g. 60 req/min/IP. |
 | **No global body-size limit in app** | Set `client_max_body_size 5m;` in nginx, or `request_body { max_size 5MB }` in Caddy |
-| **Sembr container runs as root** | Don't mount additional host volumes beyond what compose ships with. |
+| **Prism container runs as root** | Don't mount additional host volumes beyond what compose ships with. |
 | **Docker socket mounted into the API container** — needed for the in-app "restart RSSHub" button; means compromising the API ≈ root on the host | **For public deployments the recommended default is to comment out the `/var/run/docker.sock:/var/run/docker.sock` mount** in `docker-compose.yml`. Without the socket the api container's blast radius is bounded; with it, an api-container RCE (or a stolen `DASHBOARD_TOKEN` plus any code path that touches the docker API) escalates to host root. You only lose the dashboard's "Restart RSSHub" button — `docker compose restart rsshub` from SSH still works. Keep the mount only if you actively rely on the button. |
 | **No 2FA / SSO** — single shared `DASHBOARD_TOKEN` for all admins | Rotate the token if anyone with access leaves. Treat it like an SSH key. |
 | **`/health` is unauthenticated** — by design, so monitors can poll without holding a token | This endpoint returns liveness only; no sensitive data leaks through it. |
 
 ## 11. Reporting security issues
 
-If you find a vulnerability in sembr itself (not in your deployment), please **do not** open a public GitHub issue. Use GitHub's [Private Vulnerability Reporting](https://github.com/Peakstone-Labs/sembr/security/advisories/new) instead. See [`SECURITY.md`](https://github.com/Peakstone-Labs/sembr/blob/main/SECURITY.md) for full details.
+If you find a vulnerability in Prism itself (not in your deployment), please **do not** open a public GitHub issue. Use GitHub's [Private Vulnerability Reporting](https://github.com/geegl/Prism/security/advisories/new) instead. See [`SECURITY.md`](https://github.com/geegl/Prism/blob/main/SECURITY.md) for full details.

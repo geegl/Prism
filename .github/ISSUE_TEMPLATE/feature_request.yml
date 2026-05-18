@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for the suggestion! Please describe the problem first, then propose a solution.
 
-        For open-ended discussion of use cases or ideas you're not sure about yet, please use [Discussions](https://github.com/Peakstone-Labs/sembr/discussions) instead — it's a better fit for back-and-forth before a concrete proposal.
+        For open-ended discussion of use cases or ideas you're not sure about yet, please use [Discussions](https://github.com/geegl/Prism/discussions) instead — it's a better fit for back-and-forth before a concrete proposal.
 
   - type: textarea
     id: problem
@@ -22,7 +22,7 @@ body:
     id: solution
     attributes:
       label: Proposed solution
-      description: How would you like sembr to behave? UI changes, new API, new config, etc.
+      description: How would you like Prism to behave? UI changes, new API, new config, etc.
     validations:
       required: true
 

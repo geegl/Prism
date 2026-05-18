@@ -28,7 +28,7 @@ Internal development & strategy docs are kept in a **private sibling repository*
 
 ## Project Overview
 
-**Prism** (formerly sembr) is a self-hosted **AI intelligence sentinel** built on "Reverse RAG", originally from Peakstone-Labs. Unlike traditional RAG (where users query documents), Prism stores user intent vectors and continuously scans incoming articles across RSS / NewsAPI / Twitter / AIHOT curated sources for semantic matches, then scores them on 5 quality dimensions (novelty, impact, practicality, credibility, timeliness), generates LLM-analyzed digests, and pushes via email daily reports.
+**Prism** is a self-hosted **AI intelligence sentinel** built on "Reverse RAG", originally from Peakstone-Labs. Unlike traditional RAG (where users query documents), Prism stores user intent vectors and continuously scans incoming articles across RSS / NewsAPI / Twitter / AIHOT curated sources for semantic matches, then scores them on 5 quality dimensions (novelty, impact, practicality, credibility, timeliness), generates LLM-analyzed digests, and pushes via email daily reports.
 
 The core data flow: RSS feeds + AIHOT → BGE-M3 embeddings → Qdrant → intent vector ANN search → quality scorer → LLM summary → push notification + daily report.
 
@@ -50,8 +50,8 @@ The core data flow: RSS feeds + AIHOT → BGE-M3 embeddings → Qdrant → inten
 
 | Machine | Role | Notes |
 | ------- | ---- | ----- |
-| Windows dev machine | Code editing, static tests | No Docker runtime for sembr; `py_compile` / `asyncio` tests run here |
-| Mac Mini (same LAN, `ssh mac-mini`) | Docker runtime, E2E validation | M4 16GB — project directory: `~/sembr` |
+| Windows dev machine | Code editing, static tests | No Docker runtime for Prism; `py_compile` / `asyncio` tests run here |
+| Mac Mini (same LAN, `ssh mac-mini`) | Docker runtime, E2E validation | M4 16GB — project directory: `~/Prism` |
 
 **uv:** not globally installed on Windows. Run `pip install uv` when `uv lock` / `uv sync` is needed. Mac Mini should have uv installed natively.
 
@@ -194,8 +194,8 @@ New user goes from `git clone` to receiving the first matched email digest withi
 
 ## Project Identity
 
-- GitHub: `Peakstone-Labs/sembr`
-- PyPI: `sembr`
+- GitHub: `geegl/Prism`
+- PyPI: `prism`
 - License: Apache-2.0
 - Positioning: "Intent-Driven Monitoring" / "Reverse RAG" — define this category vocabulary in docs and READMEs
 - Target users: quant analysts (P0), AI developers/DevOps (P1), content ops (P1)

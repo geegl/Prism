@@ -165,7 +165,7 @@ class DashboardTokenMiddleware(BaseHTTPMiddleware):
     /api/settings/*, /intents*, /feeds*. No-op when DASHBOARD_TOKEN is empty."""
 ```
 
-- Lookup order for the supplied token: `X-Dashboard-Token` header, then `sembr_dashboard_token` cookie. Constant-time compare via `secrets.compare_digest`
+- Lookup order for the supplied token: `X-Dashboard-Token` header, then the dashboard token cookie. Constant-time compare via `secrets.compare_digest`
 - The login page (`/dashboard/login.html`) and vendor JS (`/dashboard/vendor/...`) are unconditionally exempt so the user can bootstrap a cookie
 - Failed auth on `/api/*` returns `401 {"error": "unauthorized"}`; on the page surface it returns a 302 redirect to the login page
 - `/api/settings/*` and `/api/prompts/*` are listed here as a defense-in-depth gate, but `/api/settings/*` ALSO requires an `X-Dashboard-Token` header via its own `Depends(require_header_token)` — the middleware's cookie path is CSRF-able from a logged-in browser, so the settings router insists on the header
@@ -184,13 +184,13 @@ The middleware's protected list is by inclusion (allowlist of namespaces, not de
 
 ## Upstream dependencies
 
-- `sembr.config` — `Settings.dashboard_*` fields
-- `sembr.db.sqlite` — `get_conn`, `transaction`, `sqlite_ok`
-- `sembr.db.feeds`, `sembr.db.feed_tags` — feed list + tag map for the snapshot
-- `sembr.collector.scheduler.SOURCE_REGISTRY` — read once for `/sources/schemas`; lets a plugin source registered via `entry_points` appear in the create-feed form without a code change
-- `sembr.collector.host_limiter.derive_group_key` — group key for the feeds-list response so the UI can show per-host concurrency grouping
-- `sembr.vector_store.news.ALIAS_NAME` — every Qdrant call routes through this alias (`news_current`); a model-version swap re-points the alias and the dashboard sees the new collection without code change
-- `sembr.logbus` — the bus and tag map; SSE adapter lives in `logs_routes.py`
+- `prism.config` — `Settings.dashboard_*` fields
+- `prism.db.sqlite` — `get_conn`, `transaction`, `sqlite_ok`
+- `prism.db.feeds`, `prism.db.feed_tags` — feed list + tag map for the snapshot
+- `prism.collector.scheduler.SOURCE_REGISTRY` — read once for `/sources/schemas`; lets a plugin source registered via `entry_points` appear in the create-feed form without a code change
+- `prism.collector.host_limiter.derive_group_key` — group key for the feeds-list response so the UI can show per-host concurrency grouping
+- `prism.vector_store.news.ALIAS_NAME` — every Qdrant call routes through this alias (`news_current`); a model-version swap re-points the alias and the dashboard sees the new collection without code change
+- `prism.logbus` — the bus and tag map; SSE adapter lives in `logs_routes.py`
 - `apscheduler.AsyncIOScheduler` — used by `retention.add_log_retention_job` and (via main.py lifespan) for the dashboard log-retention cron
 
 ## Downstream consumers

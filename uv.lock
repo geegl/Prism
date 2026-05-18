@@ -781,8 +781,8 @@ wheels = [
 ]
 
 [[package]]
-name = "sembr"
-version = "1.0.0"
+name = "prism"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiosqlite" },
