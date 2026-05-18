@@ -264,6 +264,56 @@ class Settings(BaseSettings):
         ),
     )
 
+    # Scorer settings
+    scorer_enabled: bool = Field(
+        default=True,
+        description=(
+            "Enable multi-dimensional article quality scoring. When enabled, "
+            "the LLM rates each matched article on 5 dimensions before "
+            "summarization. Articles below scorer_min_score are filtered out."
+        ),
+    )
+    scorer_min_score: float = Field(
+        default=3.5,
+        ge=1.0,
+        le=10.0,
+        description=(
+            "Minimum weighted quality score (1-10) an article must achieve "
+            "to pass the scorer and reach summarization. Lower values let "
+            "more articles through; higher values filter aggressively."
+        ),
+    )
+    scorer_w_novelty: float = Field(
+        default=0.2,
+        ge=0.0,
+        le=1.0,
+        description="Weight for novelty dimension (how new/surprising the content is).",
+    )
+    scorer_w_impact: float = Field(
+        default=0.2,
+        ge=0.0,
+        le=1.0,
+        description="Weight for impact dimension (significance and consequences).",
+    )
+    scorer_w_practicality: float = Field(
+        default=0.2,
+        ge=0.0,
+        le=1.0,
+        description="Weight for practicality dimension (actionable insights).",
+    )
+    scorer_w_credibility: float = Field(
+        default=0.2,
+        ge=0.0,
+        le=1.0,
+        description="Weight for credibility dimension (source trustworthiness).",
+    )
+    scorer_w_timeliness: float = Field(
+        default=0.2,
+        ge=0.0,
+        le=1.0,
+        description="Weight for timeliness dimension (recency and relevance to now).",
+    )
+
     @field_validator("newsapi_categories")
     @classmethod
     def _newsapi_categories_valid(cls, v: str) -> str:

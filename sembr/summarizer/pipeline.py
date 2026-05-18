@@ -25,6 +25,7 @@ from sembr.summarizer.templates import TemplateNotFoundError, TemplateRenderErro
 
 if TYPE_CHECKING:
     from sembr.matcher.callback import Match
+    from sembr.scorer.scorer import ArticleScorer
     from sembr.summarizer.llm.base import BaseLLMBackend
 
 logger = logging.getLogger(__name__)
@@ -159,6 +160,8 @@ class SummaryPipeline:
         get_feed_names: FeedNameFetcher | None = None,
         on_template_error: OnTemplateError | None = None,
         prompts_dir: Path = Path("/app/prompts"),
+        scorer: ArticleScorer | None = None,
+        scorer_min_score: float = 3.5,
     ) -> None:
         self._llm = llm
         self._on_summary: OnSummaryCallback = on_summary or log_summaries
@@ -167,6 +170,8 @@ class SummaryPipeline:
         self._get_feed_names = get_feed_names
         self._on_template_error = on_template_error
         self._prompts_dir = prompts_dir
+        self._scorer = scorer
+        self._scorer_min_score = scorer_min_score
 
     async def compute_summary(self, matches: list[Match]) -> SummaryResult | None:
         """Build prompt, call LLM, return SummaryResult — or None for skip-class
@@ -377,6 +382,41 @@ class SummaryPipeline:
         if not matches:
             return
         intent_id = matches[0].intent_id
+
+        # Scorer stage: score and filter matches before summarization.
+        # Graceful degradation — if scorer fails, pass all matches through.
+        if self._scorer is not None:
+            try:
+                scored = await self._scorer.score_batch(matches)
+                n_before = len(scored)
+                passed = [s for s in scored if s.final_score >= self._scorer_min_score]
+                n_filtered = n_before - len(passed)
+                if n_filtered > 0:
+                    logger.info(
+                        "SummaryPipeline: intent_id=%d scorer filtered %d/%d articles below %.1f threshold",
+                        intent_id,
+                        n_filtered,
+                        n_before,
+                        self._scorer_min_score,
+                    )
+                if not passed:
+                    logger.info(
+                        "SummaryPipeline: intent_id=%d all %d articles scored below %.1f; skipping tick",
+                        intent_id,
+                        n_before,
+                        self._scorer_min_score,
+                    )
+                    return
+                # Convert back to Match objects for compute_summary compatibility
+                matches = [s.to_match() for s in passed]
+            except Exception:
+                logger.exception(
+                    "SummaryPipeline: scorer failed for intent_id=%d; passing all %d matches through",
+                    intent_id,
+                    len(matches),
+                )
+                # matches unchanged — pass through
+
         try:
             result = await self.compute_summary(matches)
         except (TemplateNotFoundError, TemplateRenderError) as exc:

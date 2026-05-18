@@ -146,6 +146,7 @@ function dashboard() {
       const hash = window.location.hash.slice(1) || 'dashboard';
       if (hash.startsWith('intents'))        this.currentTab = 'intents';
       else if (hash.startsWith('templates')) this.currentTab = 'templates';
+      else if (hash.startsWith('daily-report')) this.currentTab = 'daily-report';
       else if (hash.startsWith('logs'))      this.currentTab = 'logs';
       else if (hash.startsWith('feeds'))     this.currentTab = 'feeds';
       else if (hash.startsWith('settings'))  this.currentTab = 'settings';
@@ -166,6 +167,8 @@ function dashboard() {
         if (!window.location.hash.startsWith('#settings')) window.location.hash = 'settings';
       } else if (tab === 'templates') {
         if (!window.location.hash.startsWith('#templates')) window.location.hash = 'templates';
+      } else if (tab === 'daily-report') {
+        if (!window.location.hash.startsWith('#daily-report')) window.location.hash = 'daily-report';
       } else {
         if (!window.location.hash.startsWith('#intents')) {
           window.location.hash = 'intents/cron';

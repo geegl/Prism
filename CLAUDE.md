@@ -28,9 +28,9 @@ Internal development & strategy docs are kept in a **private sibling repository*
 
 ## Project Overview
 
-**sembr** (semantic + embrace) is an open-source self-hosted **intent radar** built on "Reverse RAG", from Peakstone-Labs. Unlike traditional RAG (where users query documents), sembr stores user intent vectors and continuously scans incoming articles across RSS / NewsAPI / Twitter for semantic matches, then pushes LLM-analyzed digests via email (with Telegram / Discord / Slack channels scaffolded by the marker-ABC plugin point for post-1.0 work).
+**Prism** (formerly sembr) is a self-hosted **AI intelligence sentinel** built on "Reverse RAG", originally from Peakstone-Labs. Unlike traditional RAG (where users query documents), Prism stores user intent vectors and continuously scans incoming articles across RSS / NewsAPI / Twitter / AIHOT curated sources for semantic matches, then scores them on 5 quality dimensions (novelty, impact, practicality, credibility, timeliness), generates LLM-analyzed digests, and pushes via email daily reports.
 
-The core data flow: RSS feeds → BGE-M3 embeddings → Qdrant → intent vector ANN search → LLM summary → push notification.
+The core data flow: RSS feeds + AIHOT → BGE-M3 embeddings → Qdrant → intent vector ANN search → quality scorer → LLM summary → push notification + daily report.
 
 ## Tech Stack
 

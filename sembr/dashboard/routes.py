@@ -296,3 +296,24 @@ async def get_article(
     if detail is None:
         raise HTTPException(status_code=404, detail="article not found")
     return detail
+
+
+@router.get("/daily-report")
+async def get_daily_report(
+    request: Request,
+    date: str | None = Query(
+        default=None,
+        max_length=10,
+        description="ISO date YYYY-MM-DD; defaults to today (UTC)",
+    ),
+) -> dict:
+    """Daily match report grouped by intent.
+
+    Returns matches from ``match_seen`` for the given date, enriched with
+    article payloads from Qdrant (title, url, source, snippet, published_at).
+    """
+    from sembr.dashboard.daily_report import build_daily_report  # noqa: PLC0415
+
+    qdrant = getattr(request.app.state, "qdrant", None)
+    qclient = getattr(qdrant, "client", None) if qdrant is not None else None
+    return await build_daily_report(get_conn(), qclient, target_date=date)

@@ -81,6 +81,8 @@ from sembr.summarizer.llm.factory import build_llm_backend
 from sembr.summarizer.models import SummaryResult
 from sembr.summarizer.pipeline import SummaryPipeline
 from sembr.summarizer.templates import PROMPTS_DIR
+from sembr.scorer.config import ScorerConfig
+from sembr.scorer.scorer import ArticleScorer
 from sembr.vector_store.intents import ALIAS_NAME as _INTENTS_ALIAS, ensure_intents_collection
 from sembr.vector_store.news import ensure_news_collection
 from sembr.vector_store.qdrant import QdrantHandle
@@ -273,6 +275,18 @@ async def lifespan(app: FastAPI):
     # Assign on_match before scheduler.start() so first ticks always find a callback
     llm_backend = build_llm_backend(settings)
     email_ch = EmailChannel(settings)
+    # Build scorer if enabled
+    scorer_config = ScorerConfig()
+    scorer: ArticleScorer | None = None
+    if scorer_config.enabled:
+        scorer = ArticleScorer(llm_backend=llm_backend, config=scorer_config)
+        logger.info(
+            "Scorer enabled: min_score=%.1f weights=%s",
+            scorer_config.min_score,
+            scorer_config.weights,
+        )
+    else:
+        logger.info("Scorer disabled via SCORER_ENABLED=false")
     pipeline = SummaryPipeline(
         llm=llm_backend,
         get_intent_prompt_ctx=lambda iid: _get_intent_prompt_ctx(conn, iid),
@@ -282,6 +296,8 @@ async def lifespan(app: FastAPI):
             conn, email_ch, iid, k, n, r
         ),
         prompts_dir=PROMPTS_DIR,
+        scorer=scorer,
+        scorer_min_score=scorer_config.min_score,
     )
     app.state.on_match = pipeline.handle
     # External fire endpoint reaches the pipeline through this handle; it must
