@@ -65,8 +65,6 @@ async def _fire_run(
             if on_match is not None:
                 await on_match(matches)
                 task.pushed = True
-        # TODO(intent-control follow-up): notify_on_empty hook
-
         task.status = "done"
     except Exception:
         logger.exception(

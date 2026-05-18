@@ -272,7 +272,7 @@ async def build_snapshot(
         async with conn.execute("SELECT COUNT(*) FROM dead_articles") as cur:
             dead_count = int((await cur.fetchone())[0])
         components, qdrant_count_value = await asyncio.gather(component_task, qdrant_count_task)
-    except BaseException:
+    except Exception:
         component_task.cancel()
         qdrant_count_task.cancel()
         raise

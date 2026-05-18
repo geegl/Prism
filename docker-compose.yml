@@ -52,6 +52,11 @@ services:
     # tens of intents with concurrent fire bursts.
     mem_limit: 1500m
     mem_reservation: 512m
+    healthcheck:
+      test: curl -f http://localhost:8000/health || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
 
   qdrant:

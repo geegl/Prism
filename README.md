@@ -29,7 +29,7 @@
 
 - **Semantic, not keyword.** Your intent is an embedding, not an `OR`-list. *"EM currency contagion"* matches *"Turkish lira plunges as Fed eyes another hike"* with zero shared words.
 - **Multi-dimensional quality scoring.** Every matched article is rated on novelty, impact, practicality, credibility, and timeliness — low-quality noise gets filtered automatically before it reaches your digest.
-- **AIHOT curated sources.** 168 pre-curated AI information sources with tiered classification (T1 primary → T1.5 social → T2 aggregators), integrated as a premium feed. Plus 53 built-in sources across RSS / NewsAPI / Twitter.
+- **AIHOT curated sources.** 3 AIHOT RSS feeds (curated, full stream, daily) powered by 168 upstream sources with tiered classification (T1 primary → T1.5 social → T2 aggregators), integrated as a premium feed. Plus 53 built-in sources across RSS / NewsAPI / Twitter.
 - **Daily report dashboard.** A unified daily view across all your intents — see everything that matched today in one page, grouped by topic.
 - **Bilingual out of the box.** BGE-M3 embeddings handle Chinese + English mixed content natively. Bloomberg, Reuters, 财联社, 华尔街见闻, 36氪 — all match against your intents.
 - **Per-intent analyst lens.** Each intent binds its own system + instruction prompt template. The same article under *"macro asset allocator"* outputs cross-asset signals; under *"short-term commodity desk"* outputs supply-demand pivots.

@@ -206,7 +206,7 @@ def save_template_atomic(
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(tmp_path, final_path)
-    except BaseException:
+    except Exception:
         # Best-effort cleanup so a crash mid-write doesn't leak the tmp file
         # (list_templates already filters hidden names, but admins reading the
         # directory directly shouldn't trip over orphans).

@@ -88,8 +88,8 @@ async def transaction():
     cursor on the shared connection is mid-step), we still attempt to clear the
     transaction state with a best-effort ROLLBACK so the next caller's BEGIN
     isn't rejected with "cannot start a transaction within a transaction".
-    Catches BaseException so an asyncio CancelledError mid-yield doesn't leak a
-    half-open transaction either.
+    Catches Exception so ordinary write failures don't leak a half-open
+    transaction.
     """
     if _conn is None or _WRITE_LOCK is None:
         raise RuntimeError("SQLite not initialised; call init_sqlite() first")
@@ -97,7 +97,7 @@ async def transaction():
         await _conn.execute("BEGIN")
         try:
             yield _conn
-        except BaseException:
+        except Exception:
             try:
                 await _conn.execute("ROLLBACK")
             except Exception:
